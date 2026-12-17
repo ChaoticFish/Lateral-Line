@@ -64,6 +64,13 @@ class HtmlView extends BaseHtmlView
         Text::script('COM_LATERALLINE_JS_CHART_VIEW');
         Text::script('COM_LATERALLINE_JS_ALL');
         Text::script('COM_LATERALLINE_JS_CLEAR');
+        Text::script('COM_LATERALLINE_JS_SHOW_ALL');
+        Text::script('COM_LATERALLINE_JS_N_SELECTED');
+        Text::script('COM_LATERALLINE_JS_PICK_FROM');
+        Text::script('COM_LATERALLINE_JS_LOOK_SET');
+        Text::script('COM_LATERALLINE_LOOK_STANDARD');
+        Text::script('COM_LATERALLINE_LOOK_CLEAN');
+        Text::script('COM_LATERALLINE_LOOK_APPROPRIATE');
         Text::script('COM_LATERALLINE_JS_FEWER');
         Text::script('COM_LATERALLINE_JS_HIDDEN_NOTE');
         Text::script('COM_LATERALLINE_JS_TOTAL');

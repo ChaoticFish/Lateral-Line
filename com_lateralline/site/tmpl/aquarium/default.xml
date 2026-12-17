@@ -10,4 +10,22 @@
             </field>
         </fieldset>
     </fields>
+    <fields name="params">
+        <fieldset name="basic" label="COM_LATERALLINE_MENU_DISPLAY">
+            <field name="look" type="list" label="COM_LATERALLINE_MENU_LOOK" description="COM_LATERALLINE_MENU_LOOK_DESC" default="">
+                <option value="">COM_LATERALLINE_LOOK_OWN</option>
+                <option value="standard">COM_LATERALLINE_LOOK_STANDARD</option>
+                <option value="cleanchaos">COM_LATERALLINE_LOOK_CLEAN</option>
+                <option value="appropriatechaos">COM_LATERALLINE_LOOK_APPROPRIATE</option>
+            </field>
+            <field name="show_looks" type="radio" layout="joomla.form.field.radio.switcher" label="COM_LATERALLINE_MENU_SHOW_LOOKS" description="COM_LATERALLINE_MENU_SHOW_LOOKS_DESC" default="1">
+                <option value="0">JNO</option>
+                <option value="1">JYES</option>
+            </field>
+            <field name="full_width" type="radio" layout="joomla.form.field.radio.switcher" label="COM_LATERALLINE_MENU_FULL_WIDTH" description="COM_LATERALLINE_MENU_FULL_WIDTH_DESC" default="0">
+                <option value="0">JNO</option>
+                <option value="1">JYES</option>
+            </field>
+        </fieldset>
+    </fields>
 </metadata>

@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.3.0';
+  var VERSION = '0.4.0';
   var root = document.querySelector('[data-ll-aquarium]');
   var specEl = document.querySelector('[data-ll-spec]');
 
@@ -146,7 +146,13 @@
     var q = '';
 
     Object.keys(values).forEach(function (id) {
-      if (values[id] !== '') { q += '&c%5B' + encodeURIComponent(id) + '%5D=' + encodeURIComponent(values[id]); }
+      var v = values[id];
+
+      if (Array.isArray(v)) {
+        v.forEach(function (x) { q += '&c%5B' + encodeURIComponent(id) + '%5D%5B%5D=' + encodeURIComponent(x); });
+      } else if (v !== '' && v !== undefined) {
+        q += '&c%5B' + encodeURIComponent(id) + '%5D=' + encodeURIComponent(v);
+      }
     });
 
     return q;
@@ -679,21 +685,37 @@
     if (!ctlEl) { return; }
 
     Object.keys(map || {}).forEach(function (id) {
-      var sel = ctlEl.querySelector('select[data-id="' + id.replace(/["\\]/g, '') + '"]');
+      var box = ctlEl.querySelector('[data-ll-multi="' + id.replace(/["\\]/g, '') + '"]');
 
-      if (!sel || sel.options.length > 1) { return; }
+      if (!box || box.getAttribute('data-ll-filled')) { return; }
 
-      (map[id].values || []).forEach(function (v) {
-        var o = document.createElement('option');
+      var list = box.querySelector('.ll-mlist');
+
+      box.setAttribute('data-ll-filled', '1');
+
+      (map[id].values || []).forEach(function (v, i) {
         var val = v !== null && typeof v === 'object' ? v.v : v;
+        var li = document.createElement('li');
+        var cid = box.getAttribute('data-ll-uid') + '-' + (i + 1);
 
-        o.value = val;
-        o.textContent = val;
-        sel.appendChild(o);
+        li.innerHTML = '<input type="checkbox" id="' + esc(cid) + '" value="' + esc(val) + '"><label for="' + esc(cid) + '">' + esc(val) + '</label>';
+        list.appendChild(li);
       });
 
-      if (map[id].more) { sel.setAttribute('title', T('COM_LATERALLINE_JS_MORE_VALUES')); }
+      if (map[id].more) { box.querySelector('.ll-mbtn').setAttribute('title', T('COM_LATERALLINE_JS_MORE_VALUES')); }
+
+      syncMulti(box, id);
     });
+  }
+
+  /** Show-all box ticked when nothing else is; the button says what is chosen. */
+  function syncMulti(box, id) {
+    var sel = values[id] || [];
+    var all = box.querySelector('.ll-mall');
+
+    all.checked = !sel.length;
+    Array.prototype.forEach.call(box.querySelectorAll('.ll-mlist input'), function (c) { c.checked = sel.indexOf(c.value) > -1; });
+    box.querySelector('.ll-mval').textContent = !sel.length ? T('COM_LATERALLINE_JS_ALL') : sel.length === 1 ? sel[0] : T('COM_LATERALLINE_JS_N_SELECTED', String(sel.length));
   }
 
   function reloadAll() {
@@ -769,6 +791,65 @@
 
   /* ---------- controls ---------- */
 
+  function closeMulti(box, refocus) {
+    var p = box.querySelector('.ll-mpanel');
+    var b = box.querySelector('.ll-mbtn');
+
+    if (p.hidden) { return; }
+
+    p.hidden = true;
+    b.setAttribute('aria-expanded', 'false');
+
+    if (refocus) { b.focus(); }
+  }
+
+  function buildMulti(box, c) {
+    var btn = box.querySelector('.ll-mbtn');
+    var panel = box.querySelector('.ll-mpanel');
+    var timer = 0;
+
+    function apply() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        say(T('COM_LATERALLINE_JS_FILTERS_APPLIED'));
+        reloadAll();
+      }, 250);
+    }
+
+    btn.addEventListener('click', function () {
+      var open = panel.hidden;
+
+      Array.prototype.forEach.call(ctlEl.querySelectorAll('[data-ll-multi]'), function (o) { if (o !== box) { closeMulti(o, false); } });
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+      if (open) { (panel.querySelector('input') || btn).focus(); }
+    });
+    panel.addEventListener('change', function (e) {
+      var t = e.target;
+
+      if (t.classList.contains('ll-mall')) {
+        values[c.id] = [];
+      } else {
+        values[c.id] = Array.prototype.map.call(panel.querySelectorAll('.ll-mlist input:checked'), function (x) { return x.value; });
+      }
+
+      if (!values[c.id].length) { delete values[c.id]; }
+
+      syncMulti(box, c.id);
+      apply();
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); closeMulti(box, true); }
+    });
+    box.addEventListener('focusout', function (e) {
+      if (!panel.hidden && e.relatedTarget && !box.contains(e.relatedTarget)) { closeMulti(box, false); }
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (!box.contains(e.target)) { closeMulti(box, false); }
+    });
+  }
+
   function buildControls() {
     if (!ctlEl) { return; }
 
@@ -781,12 +862,18 @@
       wrap.className = 'll-ctl';
 
       if (c.type === 'select') {
-        wrap.innerHTML = '<label for="' + esc(id) + '">' + esc(c.label) + '</label><select id="' + esc(id) + '" data-id="' + esc(c.id) + '"><option value="">' + esc(T('COM_LATERALLINE_JS_ALL')) + '</option></select>';
-        wrap.querySelector('select').addEventListener('change', function (e) {
-          values[c.id] = e.target.value;
-          say(T('COM_LATERALLINE_JS_FILTERS_APPLIED'));
-          reloadAll();
-        });
+        var uid = id + '-m';
+
+        wrap.setAttribute('data-ll-multi', c.id);
+        wrap.setAttribute('data-ll-uid', uid);
+        wrap.className = 'll-ctl ll-multi';
+        wrap.innerHTML = '<span class="ll-ctl-l" id="' + esc(uid) + '-l">' + esc(c.label) + '</span>' +
+          '<button type="button" class="ll-mbtn" id="' + esc(id) + '" aria-expanded="false" aria-controls="' + esc(uid) + '-p" aria-labelledby="' + esc(uid) + '-l ' + esc(id) + '"><span class="ll-mval"></span><span class="ll-mcaret" aria-hidden="true"></span></button>' +
+          '<div class="ll-mpanel" id="' + esc(uid) + '-p" role="group" aria-label="' + esc(T('COM_LATERALLINE_JS_PICK_FROM', c.label)) + '" hidden>' +
+          '<div class="ll-mall-row"><input type="checkbox" class="ll-mall" id="' + esc(uid) + '-0" checked><label for="' + esc(uid) + '-0">' + esc(T('COM_LATERALLINE_JS_SHOW_ALL')) + '</label></div>' +
+          '<ul class="ll-mlist"></ul></div>';
+        wrap.querySelector('.ll-mval').textContent = T('COM_LATERALLINE_JS_ALL');
+        buildMulti(wrap, c);
       } else {
         wrap.innerHTML = '<label for="' + esc(id) + '">' + esc(c.label) + '</label><input type="search" id="' + esc(id) + '" data-id="' + esc(c.id) + '" maxlength="100" autocomplete="off">';
         wrap.querySelector('input').addEventListener('input', function (e) {
@@ -813,7 +900,8 @@
     clear.textContent = T('COM_LATERALLINE_JS_CLEAR');
     clear.addEventListener('click', function () {
       values = {};
-      Array.prototype.forEach.call(ctlEl.querySelectorAll('select,input'), function (e) { e.value = ''; });
+      Array.prototype.forEach.call(ctlEl.querySelectorAll('input[type=search]'), function (e) { e.value = ''; });
+      Array.prototype.forEach.call(ctlEl.querySelectorAll('[data-ll-multi]'), function (b) { syncMulti(b, b.getAttribute('data-ll-multi')); });
       say(T('COM_LATERALLINE_JS_FILTERS_CLEARED'));
       reloadAll();
     });
@@ -899,6 +987,7 @@
     Object.keys(fish).forEach(function (fid) { all[fid] = fid === id ? rect : rectOf(fish[fid]); });
     layout.pos = resolve(all, id);
     Object.keys(layout.pos).forEach(function (fid) { applyGrid(fish[fid].el, fish[fid].def); });
+    window.requestAnimationFrame(snapGrid);
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(function () {
       persist(false).then(function () {
@@ -1027,7 +1116,46 @@
     show(base);
   }
 
+  /** Faint 12-column guide over the page while arranging, so people see where things snap. */
+  var snapEl = null;
+
+  function snapGrid() {
+    if (!arranging) {
+      if (snapEl && snapEl.parentNode) { snapEl.parentNode.removeChild(snapEl); }
+
+      snapEl = null;
+
+      return;
+    }
+
+    if (!snapEl) {
+      snapEl = document.createElement('div');
+      snapEl.className = 'll-snap';
+      snapEl.setAttribute('aria-hidden', 'true');
+      gridEl.insertBefore(snapEl, gridEl.firstChild);
+    }
+
+    var m = metrics();
+    var low = 0;
+
+    Object.keys(fish).forEach(function (id) { var r = rectOf(fish[id]); low = Math.max(low, r.y + r.h); });
+
+    var rows = Math.max(6, low + 3);
+
+    if (snapEl.getAttribute('data-rows') === String(rows)) { return; }
+
+    snapEl.setAttribute('data-rows', String(rows));
+    snapEl.style.gridTemplateRows = 'repeat(' + rows + ', ' + m.row + 'px)';
+
+    var h = '';
+
+    for (var i = 0; i < rows * COLS; i++) { h += '<i></i>'; }
+
+    snapEl.innerHTML = h;
+  }
+
   function arrangeRefresh() {
+    snapGrid();
     if (arranging) { Object.keys(fish).forEach(function (id) { addHandles(fish[id]); }); }
   }
 
@@ -1056,6 +1184,7 @@
 
     if (on) {
       Object.keys(fish).forEach(function (id) { addHandles(fish[id]); });
+      snapGrid();
       say(T('COM_LATERALLINE_JS_ARRANGE_ON'));
 
       var first = gridEl.querySelector('.ll-move');
@@ -1063,6 +1192,7 @@
       if (first) { first.focus(); }
     } else {
       Array.prototype.forEach.call(gridEl.querySelectorAll('.ll-handle'), function (h) { h.parentNode.removeChild(h); });
+      snapGrid();
       reorderDom();
       say(T('COM_LATERALLINE_JS_ARRANGE_OFF'));
       arrBtn.focus();
@@ -1270,11 +1400,17 @@
 
   function openHatchery() {
     panel.hidden = false;
+
+    // top layer: above every template layer, and the page behind stays usable
+    try { if (panel.showPopover && !panel.matches(':popover-open')) { panel.showPopover(); } } catch (e) { /* the fixed-position style still works */ }
+
     hBtn.setAttribute('aria-expanded', 'true');
     renderHatchery('#ll-hatchery-t');
   }
 
   function closeHatchery(refocus) {
+    try { if (panel.hidePopover && panel.matches(':popover-open')) { panel.hidePopover(); } } catch (e) { /* fine */ }
+
     panel.hidden = true;
     hBtn.setAttribute('aria-expanded', 'false');
 
@@ -1315,6 +1451,41 @@
       if (root.getAttribute('data-ll-theme') === 'auto') { redrawAll(); }
     });
   }
+
+  /* ---------- look ---------- */
+
+  var LOOK_KEY = 'lateralline:look';
+  var LOOKS = ['standard', 'cleanchaos', 'appropriatechaos'];
+  var LOOK_ALIAS = { chaos: 'cleanchaos', chaotic: 'cleanchaos' };
+  var lookName = { standard: 'COM_LATERALLINE_LOOK_STANDARD', cleanchaos: 'COM_LATERALLINE_LOOK_CLEAN', appropriatechaos: 'COM_LATERALLINE_LOOK_APPROPRIATE' };
+  var lookSel = root.querySelector('[data-ll-look-select]');
+
+  function cleanLook(v) { v = String(v || '').toLowerCase(); v = LOOK_ALIAS[v] || v; return LOOKS.indexOf(v) > -1 ? v : ''; }
+
+  function setLook(l, announce) {
+    root.setAttribute('data-ll-look', l);
+
+    if (lookSel) { lookSel.value = l; }
+
+    // Appropriate Chaos is always cream paper, so the light/dark button has nothing to do there
+    themeBtn.hidden = l === 'appropriatechaos';
+    window.requestAnimationFrame(redrawAll);
+
+    if (announce) { say(T('COM_LATERALLINE_JS_LOOK_SET', T(lookName[l]))); }
+  }
+
+  if (lookSel) {
+    lookSel.addEventListener('change', function () {
+      var l = cleanLook(lookSel.value) || 'standard';
+
+      store(LOOK_KEY, l);
+      setLook(l, true);
+    });
+  }
+
+  var l0 = lookSel ? cleanLook(store(LOOK_KEY)) : '';
+
+  setLook(l0 || cleanLook(root.getAttribute('data-ll-look')) || 'standard', false);
 
   var t0 = store(THEME_KEY);
 

@@ -78,6 +78,10 @@ final class Spec
             }
         }
 
+        if (isset($spec['look']) && !in_array(strtolower((string) (is_scalar($spec['look']) ? $spec['look'] : '')), ['standard', 'cleanchaos', 'appropriatechaos', 'chaos', 'chaotic'], true)) {
+            $err[] = '"look" must be standard, cleanchaos or appropriatechaos.';
+        }
+
         foreach ((array) ($spec['controls'] ?? []) as $n => $c) {
             $at = 'Control ' . ($n + 1);
 

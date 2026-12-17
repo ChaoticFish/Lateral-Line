@@ -1,0 +1,1 @@
+-- 0.4.0: no database change (looks, checkbox filters, snap grid).

@@ -66,7 +66,7 @@ with sync_playwright() as p:
     pg.locator('[data-ll-add="headcount"]').click(); pg.wait_for_timeout(900)
     check('restored fish draws', pg.locator('[data-ll-id="headcount"] .ll-kpi-v').count() == 1)
     # a filter still reaches the added fish
-    pg.select_option('select[data-id="dept"]', 'Operations'); pg.wait_for_timeout(1200)
+    pg.click('#ll-c-dept'); pg.check('[data-ll-multi="dept"] .ll-mlist input[value="Operations"]'); pg.keyboard.press('Escape'); pg.wait_for_timeout(1200)
     check('filter applies to an added fish', pg.locator('[data-ll-id="h-bar"] svg').count() >= 1 and pg.locator('[data-ll-id="h-bar"] .ll-msg').count() == 0)
     pg.keyboard.press('Escape')
     check('Escape closes and focus returns', pg.locator('[data-ll-hatchery]').is_hidden() and pg.evaluate("document.activeElement.hasAttribute('data-ll-hatchery-btn')"))

@@ -282,7 +282,7 @@ final class Dashboard
         return $out;
     }
 
-    /** @return array<string,string> */
+    /** @return array<string,string|list<string>> */
     private function cleanControls(array $spec, array $given): array
     {
         $out = [];
@@ -292,6 +292,19 @@ final class Dashboard
 
             if (is_string($v) && $v !== '' && mb_strlen($v) <= 100) {
                 $out[$c['id']] = $v;
+            } elseif (is_array($v) && ($c['type'] ?? '') === 'select') {
+                // several values ticked in the checkbox list
+                $list = [];
+
+                foreach (array_slice($v, 0, 100) as $x) {
+                    if (is_string($x) && $x !== '' && mb_strlen($x) <= 100) {
+                        $list[] = $x;
+                    }
+                }
+
+                if ($list) {
+                    $out[$c['id']] = array_values(array_unique($list));
+                }
             }
         }
 
@@ -345,10 +358,14 @@ final class Dashboard
                 continue;
             }
 
+            $given = $controls[$c['id']];
+
             if ($c['type'] === 'search') {
-                $search = $controls[$c['id']];
+                $search = is_string($given) ? $given : '';
             } elseif (isset($table['columns'][$c['column']])) {
-                $filters[] = ['field' => $c['column'], 'op' => '=', 'value' => $controls[$c['id']]];
+                $filters[] = is_array($given)
+                    ? ['field' => $c['column'], 'op' => 'in', 'value' => $given]
+                    : ['field' => $c['column'], 'op' => '=', 'value' => $given];
             }
         }
 

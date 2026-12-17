@@ -71,8 +71,19 @@ $save = Route::_('index.php?option=com_lateralline&task=aquarium.layout&id=' . $
 $user = Factory::getApplication()->getIdentity();
 $json = json_encode($client, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
 $hasControls = !empty($client['controls']);
+
+// Look: the menu item's choice, else the Aquarium's own "look", else Standard. Old names chaos and chaotic read as Clean Chaos.
+$looks = ['standard', 'cleanchaos', 'appropriatechaos'];
+$alias = ['chaos' => 'cleanchaos', 'chaotic' => 'cleanchaos'];
+$look  = strtolower((string) ($this->params->get('look') ?: ($spec['look'] ?? 'standard')));
+$look  = $alias[$look] ?? $look;
+$look  = in_array($look, $looks, true) ? $look : 'standard';
+$showLooks = (int) $this->params->get('show_looks', 1) === 1;
+$wide      = (int) $this->params->get('full_width', 0) === 1;
+$pageClass = trim(htmlspecialchars((string) $this->params->get('pageclass_sfx', ''), ENT_QUOTES, 'UTF-8'));
+$rootClass = 'll-root' . ($wide ? ' ll-wide' : '') . ($pageClass !== '' ? ' ' . $pageClass : '');
 ?>
-<div class="ll-root" data-ll-aquarium data-ll-api="<?php echo $this->escape($api); ?>" data-ll-id="<?php echo $id; ?>" data-ll-theme="auto" data-ll-save="<?php echo $this->escape($save); ?>" data-ll-token="<?php echo $this->escape(Session::getFormToken()); ?>" data-ll-member="<?php echo $user->guest ? '0' : '1'; ?>">
+<div class="<?php echo $rootClass; ?>" data-ll-look="<?php echo $look; ?>"<?php echo $showLooks ? ' data-ll-looks="1"' : ''; ?> data-ll-aquarium data-ll-api="<?php echo $this->escape($api); ?>" data-ll-id="<?php echo $id; ?>" data-ll-theme="auto" data-ll-save="<?php echo $this->escape($save); ?>" data-ll-token="<?php echo $this->escape(Session::getFormToken()); ?>" data-ll-member="<?php echo $user->guest ? '0' : '1'; ?>">
     <header class="ll-top">
         <div>
             <h1 class="ll-h1"><?php echo $this->escape((string) ($spec['title'] ?? $this->row->title)); ?></h1>
@@ -84,6 +95,14 @@ $hasControls = !empty($client['controls']);
             <?php if ($client['tools']) : ?>
                 <button type="button" class="ll-btn ll-arrange-btn" data-ll-arrange-btn aria-pressed="false"><?php echo Text::_('COM_LATERALLINE_JS_ARRANGE'); ?></button>
                 <button type="button" class="ll-btn" data-ll-hatchery-btn aria-expanded="false" aria-controls="ll-hatchery"><?php echo Text::_('COM_LATERALLINE_JS_HATCHERY'); ?></button>
+            <?php endif; ?>
+            <?php if ($showLooks) : ?>
+                <span class="ll-lookpick"><label for="ll-look"><?php echo Text::_('COM_LATERALLINE_LOOK'); ?></label>
+                <select id="ll-look" data-ll-look-select>
+                    <option value="standard"><?php echo Text::_('COM_LATERALLINE_LOOK_STANDARD'); ?></option>
+                    <option value="cleanchaos"><?php echo Text::_('COM_LATERALLINE_LOOK_CLEAN'); ?></option>
+                    <option value="appropriatechaos"><?php echo Text::_('COM_LATERALLINE_LOOK_APPROPRIATE'); ?></option>
+                </select></span>
             <?php endif; ?>
             <button type="button" class="ll-btn" data-ll-theme-btn></button>
         </div>
@@ -113,7 +132,7 @@ $hasControls = !empty($client['controls']);
     <div class="ll-grid" data-ll-grid></div>
 
     <?php if ($client['tools']) : ?>
-        <aside class="ll-hatchery" id="ll-hatchery" role="region" aria-labelledby="ll-hatchery-t" data-ll-hatchery hidden></aside>
+        <aside class="ll-hatchery" id="ll-hatchery" role="region" aria-labelledby="ll-hatchery-t" popover="manual" data-ll-hatchery hidden></aside>
     <?php endif; ?>
 
     <script type="application/json" data-ll-spec><?php echo $json; ?></script>

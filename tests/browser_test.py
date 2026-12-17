@@ -8,6 +8,13 @@ shots = sys.argv[2] if len(sys.argv) > 2 else '/tmp'
 PW = 'LLtest-Passw0rd!2026'
 fails = []
 
+def pick(pg, cid, *names):
+    """Tick values in a checkbox filter (opens it first)."""
+    pg.click('#ll-c-%s' % cid)
+    for n in names:
+        pg.check('[data-ll-multi="%s"] .ll-mlist input[value="%s"]' % (cid, n))
+    pg.keyboard.press('Escape')
+
 def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
     if not ok:
@@ -77,7 +84,7 @@ with sync_playwright() as p:
     check('search narrows rows', 'of 453' not in t2 and 'Rows 1 to 10' in t2, t2)
     pg.fill('#ll-c-find', '')
     pg.wait_for_timeout(1000)
-    pg.select_option('#ll-c-dept', 'Sales')
+    pick(pg, 'dept', 'Sales')
     pg.wait_for_timeout(1500)
     t3 = pg.locator('.ll-fish:has-text("Transactions") .ll-pager span').first.inner_text()
     check('department filter reaches the other table', 'of 2636' not in t3, t3)
