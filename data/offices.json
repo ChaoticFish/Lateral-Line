@@ -1,0 +1,51 @@
+[
+ {
+  "office": "Boston",
+  "region": "Northeast",
+  "manager": "Coral Reyes",
+  "headcount": 42,
+  "opened": "2019-03-01"
+ },
+ {
+  "office": "Atlanta",
+  "region": "Southeast",
+  "manager": "Finn Alder",
+  "headcount": 35,
+  "opened": "2020-06-15"
+ },
+ {
+  "office": "Chicago",
+  "region": "Midwest",
+  "manager": "Marina Cole",
+  "headcount": 28,
+  "opened": "2018-09-10"
+ },
+ {
+  "office": "Dallas",
+  "region": "Southwest",
+  "manager": "Reed Salter",
+  "headcount": 19,
+  "opened": "2021-02-01"
+ },
+ {
+  "office": "Seattle",
+  "region": "West",
+  "manager": "Nerida Bay",
+  "headcount": 31,
+  "opened": "2019-11-20"
+ },
+ {
+  "office": "Miami",
+  "region": "Southeast",
+  "manager": "Brook Tidewell",
+  "headcount": 17,
+  "opened": "2022-04-05"
+ },
+ {
+  "office": "Denver",
+  "region": "West",
+  "manager": "Shelly Crabb",
+  "headcount": 14,
+  "opened": "2023-01-09"
+ }
+]
