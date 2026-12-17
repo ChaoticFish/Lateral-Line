@@ -1,0 +1,39 @@
+{
+ "rows": [
+  {
+   "location": "Arlington",
+   "region": "North",
+   "capacity": 220,
+   "square_feet": 41000,
+   "lease_end": "2029-06-30"
+  },
+  {
+   "location": "Richmond",
+   "region": "South",
+   "capacity": 140,
+   "square_feet": 26000,
+   "lease_end": "2028-01-31"
+  },
+  {
+   "location": "Frederick",
+   "region": "North",
+   "capacity": 95,
+   "square_feet": 17500,
+   "lease_end": "2027-09-30"
+  },
+  {
+   "location": "Baltimore",
+   "region": "North",
+   "capacity": 45,
+   "square_feet": 8200,
+   "lease_end": "2027-03-31"
+  },
+  {
+   "location": "Remote",
+   "region": "None",
+   "capacity": 25,
+   "square_feet": 0,
+   "lease_end": null
+  }
+ ]
+}

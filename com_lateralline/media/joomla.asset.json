@@ -1,0 +1,40 @@
+{
+    "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+    "name": "com_lateralline",
+    "version": "0.1.0",
+    "description": "Lateral Line: dashboards from CSV and JSON files.",
+    "license": "GPL-2.0-or-later",
+    "assets": [
+        {
+            "name": "com_lateralline.css",
+            "type": "style",
+            "uri": "com_lateralline/ll.min.css"
+        },
+        {
+            "name": "com_lateralline.echarts",
+            "type": "script",
+            "uri": "com_lateralline/vendor/echarts/echarts.common.min.js",
+            "version": "6.1.0",
+            "attributes": {
+                "defer": true
+            }
+        },
+        {
+            "name": "com_lateralline.app",
+            "type": "script",
+            "uri": "com_lateralline/ll.js",
+            "dependencies": [
+                "com_lateralline.echarts",
+                "core"
+            ],
+            "attributes": {
+                "defer": true
+            }
+        },
+        {
+            "name": "com_lateralline.admin",
+            "type": "style",
+            "uri": "com_lateralline/ll-admin.min.css"
+        }
+    ]
+}

@@ -1,89 +1,137 @@
-# Lateral Line (spike 0.0.1)
+# Lateral Line 0.1.0
 
-Dashboards for Joomla, built from **Fish** (widgets) on an **Aquarium** (the canvas), fed by **Streams** (data files). This is the first test spike: a plain PHP demo page, **not** a Joomla package yet. It proves the grid, the charts and the server-side totals before the real build starts.
+Dashboards for Joomla from CSV and JSON files. By Chaotic Fish Design.
 
-Prefix `ll-` (CSS, `--ll-*`, `data-ll-*`, localStorage `lateralline:*`). **FLAG:** not yet searched against the site template's CSS (registry rule 7) and not yet confirmed free of clashes beyond the CFD registry.
+Joomla 5.4.x and 6.x, PHP 8.2 or newer, MySQL or MariaDB. (PostgreSQL is not supported yet.)
 
-## Run it
-
-1. PHP 8.1 or newer, nothing else. From this folder: `php -S 127.0.0.1:8099`
-2. Open `http://127.0.0.1:8099/index.php`
-
-No internet is needed at any point: every library is in `media/vendor/`.
-
-## What's in the spike
-
-- **Four fish types:** `kpi` (one big number), `bar`, `line` (ECharts, drawn as SVG), `table`.
-- **Aquarium page:** 12-column grid. Drag a fish by its title bar, drag a corner to resize (Edit layout button).
-- **Keyboard:** in edit mode each fish has a *Move or resize* button. Press it, then arrow keys move, Shift+arrows resize, Enter or Escape finishes. Changes are announced to screen readers.
-- **Table view** on every chart fish (same numbers, plain table).
-- **Layout is remembered** in the browser (`localStorage`, per Aquarium); *Reset layout* goes back to the saved file.
-- **Theme:** Auto (follows the device), Light, Dark. Colors are the validated default dataviz palette; **FLAG:** swapping in the CFD palette needs a re-run of the palette validator.
-- **All totals are done on the server** (PHP). The browser only receives the numbers.
-
-## Folders
-
-| Path | What |
+| Word | Meaning |
 |---|---|
-| `index.php` | demo page: reads an Aquarium file and writes the grid |
-| `api.php` | data endpoint: `api.php?a=<aquarium>&f=<fish>` (GET only) |
-| `aquariums/demo.json` | the saved dashboard: streams, fish, queries, grid positions |
-| `data/` | `sales.csv` (720 made-up orders), `offices.json` (7 made-up offices) |
-| `src/` | `Stream.php` (reads files), `Query.php` (filter, group, total, sort), `Aquarium.php` (loads and checks the spec) |
-| `media/js/ll.js`, `media/css/ll.min.css` | front end; CSS is minified with properties sorted A-Z |
-| `src-css/ll.css`, `build.py` | readable CSS and the script that builds the minified file (`python3 build.py`) |
-| `media/vendor/` | ECharts 6.1.0 (common build, Apache-2.0, with LICENSE and NOTICE) and GridStack 14.1.1 (MIT, with LICENSE) |
-| `tests/` | `server_test.php` (53 checks), `browser_test.py` (35 checks, needs Playwright and axe-core) |
+| Aquarium | one dashboard (a page of fish) |
+| Fish | one chart, number tile or table |
+| Stream | a data source: an uploaded CSV or JSON file, or two Streams linked together |
+| Hatchery | the future right-side popup for adding and removing fish (Stage 2, not built) |
+| Currents | the future links between fish (Stage 3, not built) |
 
-## The Aquarium file (`aquariums/demo.json`)
+**All sample data is made up.** No real people, money or vendors.
+
+## What 0.1.0 does
+
+- Upload CSV or JSON files as Streams (up to 10 MB, first 100,000 rows read).
+- Link two Streams on up to three key columns (for example Budget and Actual).
+- Show Aquariums on the site: number tiles (with optional target bar), bar (grouped or stacked), line, pie/donut, and tables.
+- Tables with thousands of rows are paged, sorted, searched and totalled **on the server**; the browser only gets one page.
+- Filter drop-downs and a search box on top of the page, applied to every fish.
+- Access control: Aquarium, fish and Stream each have a view level; the strictest wins.
+- Small-group hiding: a group with fewer rows than the Stream's setting (default 5) is hidden from visitors.
+- Light, dark and automatic theme; keyboard and screen reader support; a table view for every chart.
+
+Aquariums are laid out by writing JSON (an editor with examples is on the Aquarium screen). The drag-and-drop builder and the Hatchery come in Stage 2.
+
+## Install
+
+1. System, Install, Extensions, upload `pkg_lateralline-0.1.0.zip`.
+2. On a first install Lateral Line adds sample Streams and three sample Aquariums and creates the data folder `lateralline-data/` at the site root.
+3. Components, Lateral Line, Streams, **Check folder**. Read every line it reports.
+4. Make a menu item of type Lateral Line, Aquarium, or open `index.php?option=com_lateralline&view=aquarium&id=1`.
+
+Uninstalling removes the component and its two database tables. It leaves the data folder in place so that nothing is lost by accident; delete it yourself if you want it gone.
+
+## Team and Management access
+
+Lateral Line does not create user groups. Use Joomla's own access control:
+
+1. Users, Groups: create **Team** and **Management** (parent: Registered is fine).
+2. Users, Access Levels: create **Team** with groups Team **and Management** (managers see everything the team sees), and **Management** with the Management group only.
+3. Open each Aquarium and Stream and choose the level. In the Aquarium JSON, a fish's `"access"` is the **number** of a view level (the list is shown beside the editor).
+4. The sample Aquariums use Joomla's standard levels (1 Public, 2 Registered, 3 Special). Change the `"access": 3` in the sample JSON to your Management level number.
+
+A person who is not allowed in sees a sign-in page (guests) or a "not allowed" page. Fish a person may not read are removed on the server; their titles and queries are never sent.
+
+## The data folder
+
+Default `lateralline-data/` at the site root, changed in Options. Files get random names (`s<12 hex>.csv`).
+
+- Apache: the folder gets a `.htaccess` that denies all web access.
+- **Nginx, IIS and some hosts ignore `.htaccess`.** Either add a deny rule for the folder or set Options, Data folder to a path **outside** the web root (an absolute path). Check folder tries to download a test file over the web and tells you if it worked.
+- Check folder also reports writability, PHP upload limits and `memory_limit` (128M or more is recommended for large files).
+
+## Streams
+
+- CSV: handles a byte-order mark, comma/semicolon/pipe/tab delimiters, quoted fields, blank lines. Values like `$1,234.50` and `(20)` are numbers. A value with a leading zero (a ZIP code) stays text. Dates are ISO (`2026-03-04`) or US `3/4/2026`; set "Dates are written as" for day-first files.
+- JSON: a list of objects, or `{"rows":[...]}`.
+- Each column's detected type can be forced (number, date, text) and a column can be **hidden**: it is removed before any dashboard can touch it (use this for names).
+- **Linked Stream**: first Stream's rows are kept; the second Stream is added up per key by default (so budget lines are never duplicated), its columns get a prefix (`actual_`), and a `<prefix>rows` count is added. The match report shows unmatched rows. "All rows of both" keeps spending that has no budget line.
+
+## Aquarium JSON (v1) in short
 
 ```json
-{ "title": "...", "subtitle": "...",
-  "streams": { "sales": { "type": "csv", "file": "sales.csv" } },
-  "fish": [ { "id": "by-region", "type": "bar", "title": "Revenue by region", "stream": "sales",
-              "caption": "kpi only",
-              "query": { "groupBy": "region", "groupLabel": "Region",
-                         "measures": [ { "agg": "sum", "field": "revenue", "as": "revenue", "label": "Revenue", "format": "currency" } ],
-                         "sort": { "by": "revenue", "dir": "desc" }, "limit": 10,
-                         "filters": [ { "field": "date", "op": ">=", "value": "2026-01-01" } ] },
-              "grid": { "x": 0, "y": 2, "w": 5, "h": 5 } } ] }
+{
+  "title": "...", "subtitle": "...",
+  "controls": [ {"id":"dept","type":"select","label":"Department","column":"department"},
+                {"id":"find","type":"search","label":"Find"} ],
+  "fish": [ {
+    "id": "by-dept", "type": "bar", "title": "...", "stream": "hr_people",
+    "access": 8,
+    "grid": {"x":0,"y":0,"w":6,"h":5},
+    "query": { "filters":[{"field":"status","op":"=","value":"Active"}],
+               "groupBy":"department", "seriesBy":"grade", "top":5,
+               "measures":[{"agg":"count","as":"n","label":"People"}] }
+  } ]
+}
 ```
 
-- **Query, totals:** `measures` (`agg`: sum, count, avg, min, max; `field` or `*` for count; `format`: currency, number, percent, month, date; `decimals`), optional `groupBy` (a column, or `date:day`, `date:month`, `date:year` for ISO dates).
-- **Query, plain rows:** `select` (list of columns, each `field`, `label`, `format`) instead of `measures`.
-- **Filters** ops: `=`, `!=`, `>`, `>=`, `<`, `<=`, `in` (list), `contains`.
-- Numbers are worked out by column: a column is a number only if every filled cell is one.
-- The grid is 12 columns wide; `grid.x + grid.w` must be 12 or less.
+- `type`: `kpi`, `bar`, `line`, `pie`, `table`. Options: `stack`, `area`, `donut`, `kpi{value,target}`, `pageSize` (default 25, max 100).
+- Filters: `= != > >= < <= in contains`. Aggregates: `sum count avg min max`. Group buckets: `date:day|month|quarter|year|fy`.
+- `seriesBy` needs one plain measure; at most 8 series, the rest fold into "Other". `top: N` folds the rest into "Other".
+- Calculated measures: `{"calc":["div","actual","budget"],"as":"used","format":"percent"}` (add, sub, mul, div).
+- Table fish use `select` (a list of columns, optionally `{"field","format","total":"sum"}`), `sort`, `pageSize`.
+- The grid is 12 columns wide; `h` is in rows of 64 px. On phones fish stack in one column.
 
-## Security notes
+## Privacy notes (read before loading real HR data)
 
-- The browser never sends a query. It asks for a fish **by id**; the file and query come from the saved Aquarium file. The only thing a visitor can add is filters, and those are checked against the real column names and a fixed list of operators.
-- File names are checked (letters, digits, `.`, `_`, `-`, ending `.csv` or `.json`) and resolved inside `data/`. Aquarium ids are lowercase letters, digits, `_`, `-`.
-- `data/`, `src/` and `aquariums/` each carry an `.htaccess` that denies web access (Apache) and an empty `index.html`. **PHP's built-in server ignores `.htaccess`**, so `data/sales.csv` can be fetched directly while testing with `php -S`. In the Joomla package the data folder should live outside the web root or be locked the same way as Pecking Order's.
-- Caps: 10 MB per file, 100,000 rows read, 5,000 rows returned.
-- **Not in the spike:** Joomla access levels per fish or per Stream. The Aquarium file has no access field yet.
+- Small-group hiding hides a group of fewer than N rows (Stream setting; default 5). A hidden group is blank in charts and tables and left out of totals.
+- **Known limit:** if one fish shows a total and another shows the other groups, someone can subtract and work out a hidden group. Do not show both for sensitive splits, or raise the Stream's setting.
+- A row listing (a table with `select`) on a Stream with small-group hiding on is refused unless that fish has its own `"access"` level, so listings are always a deliberate choice.
+- Hidden columns are stripped at load time.
+- The data task answers GET only, sends `no-store` and `nosniff`, and returns generic errors. Details appear only to people who may edit Lateral Line.
+- Nothing is sent to any outside service. ECharts 6.1.0 is bundled locally (Apache-2.0; licence in `media/js/vendor/echarts`).
 
-## Test checklist (by hand)
+## Hand-test checklist
 
-1. Open the page: 4 number tiles, 2 charts, 2 tables, no errors in the browser console.
-2. Tiles read **$337.6K**, **720**, **$468.95**, **186**.
-3. *Table view* on each chart swaps it for a table and back. *Revenue by region* first row: Northeast, $102,612.
-4. *Edit layout*: drag a fish by its title bar; drag a corner handle; the chart follows the box size.
-5. Keyboard only: Tab to a *Move or resize* button, Enter, arrows, Shift+arrows, Escape. Nothing moves before Enter.
-6. Reload: your layout is still there. *Reset layout* puts everything back.
-7. *Theme* button cycles Auto, Light, Dark; charts redraw in the new colors.
-8. Narrow the window to a phone width: one column, no sideways page scroll.
-9. Offices table (JSON file) and Products table (CSV file, totalled by product) both fill.
+On a clean Joomla 5.4 and a clean Joomla 6:
+
+- [ ] Install the package. Both sample data messages appear; Components menu shows Lateral Line.
+- [ ] Streams: **Check folder** reports writable; note the web-access result for your server.
+- [ ] Streams: open People; 453 rows and the `name` column is marked hidden.
+- [ ] Upload a small CSV; preview and detected types look right. Upload a `.exe` or `.php`: refused.
+- [ ] Open Budget against actual: match report shows unmatched counts; totals equal Budget's total.
+- [ ] Try deleting Budget: refused while the linked Stream uses it.
+- [ ] Open the three sample Aquariums as a guest, a Registered user, a Team user and a Management user; each sees only what they should.
+- [ ] Workforce overview: Communications (3 people) is blank in the department chart with the privacy note.
+- [ ] Management detail: Next/Previous, click a column heading to sort, type in Find, pick a Department; totals change; focus stays on the control you used.
+- [ ] Table view button works on each chart; Theme button cycles automatic, light, dark.
+- [ ] Phone width (about 390 px): one column, no sideways scroll.
+- [ ] Keyboard only: reach every control; screen reader announces "Filters applied" and the page range.
+- [ ] Uninstall: tables and menu entry gone; data folder left behind.
 
 ## Not built yet
 
-Links between fish (clicking one filters the others), the builder (palette, settings panel, save), Joomla component and module, Streams for the Joomla database or SquidForm, more fish types, export, texture fills for the accessibility setting, custom ECharts build.
+Hatchery popup and add/remove fish by users, drag-and-drop layout, Currents (click one fish to filter others), saved filter sets, caching for very large files, XLSX, PostgreSQL, languages other than English, the update server (done in its own chat), Campaign Summary, Coverage Gaps, Schedule and Image fish.
+
+## Guesses (please confirm)
+
+- Licence GPL-2.0-or-later.
+- Default small-group size 5.
+- Donut/pie works best with at most about 5 slices plus Other (the wrap colours are not validated beyond 8 categorical slots).
+- A linked Stream keeps the first Stream's rows by default.
+- Sample levels 1/2/3 stand in for the client's Team and Management levels.
+
+## Tests that ship in the source zip
+
+- `tests/unit_test.php`: the data layer against independent Python numbers (68 checks).
+- `tests/browser_test.py`, `tests/admin_test.py`, `tests/axe_test.py`: Playwright and axe on a test site; `tests/setup_access.py` creates the Team and Management groups and test users.
 
 ## Changelog
 
-### 0.0.1
-- First spike: server-side Streams (CSV, JSON), totals/filters/sorts, four fish types, GridStack Aquarium with drag, resize, keyboard move/resize, table view, saved layout, light/dark/auto theme.
-
-## Licences
-
-ECharts: Apache-2.0 (LICENSE and NOTICE kept in `media/vendor/echarts/`). GridStack: MIT (`media/vendor/gridstack/LICENSE`). Lateral Line's own code: GPL-2.0-or-later (**GUESS:** matches the other CFD extensions).
+### 0.1.0
+- First working component: Streams (CSV, JSON, linked), Aquariums (JSON layout), site view with number tiles, bar, line, pie/donut and server-paged tables, filters, access levels, small-group hiding, folder check, sample data.

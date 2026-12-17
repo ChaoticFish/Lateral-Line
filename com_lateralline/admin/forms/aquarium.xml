@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fieldset name="main">
+        <field name="id" type="hidden" default="0" />
+        <field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" size="60" />
+        <field name="alias" type="text" label="JFIELD_ALIAS_LABEL" description="JFIELD_ALIAS_DESC" hint="JFIELD_ALIAS_PLACEHOLDER" maxlength="190" />
+        <field name="published" type="list" label="JSTATUS" default="0" validate="options">
+            <option value="1">JPUBLISHED</option>
+            <option value="0">JUNPUBLISHED</option>
+        </field>
+        <field name="access" type="accesslevel" label="JFIELD_ACCESS_LABEL" description="COM_LATERALLINE_FIELD_ACCESS_AQUARIUM_DESC" default="1" />
+        <field name="description" type="textarea" label="JGLOBAL_DESCRIPTION" description="COM_LATERALLINE_FIELD_DESCRIPTION_DESC" rows="3" cols="60" filter="string" />
+        <field name="spec" type="textarea" label="COM_LATERALLINE_FIELD_SPEC" description="COM_LATERALLINE_FIELD_SPEC_DESC" rows="34" cols="100" required="true" filter="raw" class="ll-json" spellcheck="false" />
+    </fieldset>
+</form>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>Lateral Line</name>
+    <packagename>lateralline</packagename>
+    <author>Chaotic Fish Design</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) Chaotic Fish Design</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <authorEmail>info@chaoticfishdesign.com</authorEmail>
+    <authorUrl>https://chaoticfishdesign.com</authorUrl>
+    <version>0.1.0</version>
+    <description>Lateral Line builds dashboards (Aquariums) from CSV and JSON files (Streams). Joomla 5.4 and 6, PHP 8.2 or newer.</description>
+    <scriptfile>script.php</scriptfile>
+    <blockChildUninstall>true</blockChildUninstall>
+    <files folder="packages">
+        <file type="component" id="com_lateralline">com_lateralline.zip</file>
+    </files>
+    <!-- Update server: added in the update-server chat, not here. -->
+</extension>

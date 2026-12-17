@@ -1,0 +1,141 @@
+{
+  "title": "Team dashboard",
+  "subtitle": "Made-up sample data for the Team level.",
+  "controls": [
+    {
+      "id": "dept",
+      "type": "select",
+      "label": "Department",
+      "column": "department"
+    },
+    {
+      "id": "loc",
+      "type": "select",
+      "label": "Location",
+      "column": "location"
+    }
+  ],
+  "fish": [
+    {
+      "id": "grade",
+      "type": "bar",
+      "title": "Grade by department",
+      "subtitle": "Active, stacked",
+      "stack": true,
+      "stream": "hr_people",
+      "grid": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 5
+      },
+      "query": {
+        "filters": [
+          {
+            "field": "status",
+            "op": "=",
+            "value": "Active"
+          }
+        ],
+        "groupBy": "department",
+        "groupLabel": "Department",
+        "seriesBy": "grade",
+        "measures": [
+          {
+            "agg": "count",
+            "as": "n",
+            "label": "People",
+            "format": "number"
+          }
+        ]
+      }
+    },
+    {
+      "id": "type",
+      "type": "pie",
+      "title": "Employment type",
+      "subtitle": "Active",
+      "stream": "hr_people",
+      "grid": {
+        "x": 7,
+        "y": 0,
+        "w": 5,
+        "h": 5
+      },
+      "query": {
+        "filters": [
+          {
+            "field": "status",
+            "op": "=",
+            "value": "Active"
+          }
+        ],
+        "groupBy": "employment_type",
+        "groupLabel": "Type",
+        "measures": [
+          {
+            "agg": "count",
+            "as": "n",
+            "label": "People",
+            "format": "number"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bva",
+      "type": "table",
+      "title": "Budget against actual",
+      "subtitle": "By department, fiscal 2026 to date",
+      "stream": "budget_vs_actual",
+      "access": 3,
+      "grid": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 6
+      },
+      "query": {
+        "groupBy": "department",
+        "groupLabel": "Department",
+        "totals": true,
+        "measures": [
+          {
+            "agg": "sum",
+            "as": "budget",
+            "label": "Budget",
+            "format": "currency",
+            "field": "budget_amount"
+          },
+          {
+            "agg": "sum",
+            "as": "actual",
+            "label": "Actual",
+            "format": "currency",
+            "field": "actual_amount"
+          },
+          {
+            "calc": [
+              "sub",
+              "budget",
+              "actual"
+            ],
+            "as": "left",
+            "label": "Remaining",
+            "format": "currency"
+          },
+          {
+            "calc": [
+              "div",
+              "actual",
+              "budget"
+            ],
+            "as": "used",
+            "label": "Used",
+            "format": "percent"
+          }
+        ]
+      }
+    }
+  ]
+}

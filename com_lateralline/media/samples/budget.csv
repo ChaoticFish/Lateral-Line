@@ -1,0 +1,529 @@
+fiscal_year,department,month,category,budget_amount
+2026,Operations,2026-01,Salaries,711973.64
+2026,Operations,2026-01,Travel,13122.50
+2026,Operations,2026-01,Training,8647.50
+2026,Operations,2026-01,Equipment,9781.41
+2026,Operations,2026-01,Contracts,23005.29
+2026,Operations,2026-02,Salaries,756998.27
+2026,Operations,2026-02,Travel,13165.40
+2026,Operations,2026-02,Training,8053.35
+2026,Operations,2026-02,Equipment,10336.95
+2026,Operations,2026-02,Contracts,26634.11
+2026,Operations,2026-03,Salaries,693273.65
+2026,Operations,2026-03,Travel,13245.97
+2026,Operations,2026-03,Training,8628.04
+2026,Operations,2026-03,Equipment,10035.02
+2026,Operations,2026-03,Contracts,26335.00
+2026,Operations,2026-04,Salaries,680727.59
+2026,Operations,2026-04,Travel,12019.06
+2026,Operations,2026-04,Training,8592.25
+2026,Operations,2026-04,Equipment,10742.11
+2026,Operations,2026-04,Contracts,23780.03
+2026,Operations,2026-05,Salaries,673594.14
+2026,Operations,2026-05,Travel,11500.37
+2026,Operations,2026-05,Training,7927.67
+2026,Operations,2026-05,Equipment,10960.07
+2026,Operations,2026-05,Contracts,24005.13
+2026,Operations,2026-06,Salaries,665818.59
+2026,Operations,2026-06,Travel,11974.07
+2026,Operations,2026-06,Training,8059.43
+2026,Operations,2026-06,Equipment,11101.56
+2026,Operations,2026-06,Contracts,25269.66
+2026,Operations,2026-07,Salaries,677578.52
+2026,Operations,2026-07,Travel,12814.96
+2026,Operations,2026-07,Training,8603.48
+2026,Operations,2026-07,Equipment,10235.22
+2026,Operations,2026-07,Contracts,24770.05
+2026,Operations,2026-08,Salaries,668860.98
+2026,Operations,2026-08,Travel,12523.43
+2026,Operations,2026-08,Training,7978.43
+2026,Operations,2026-08,Equipment,11282.14
+2026,Operations,2026-08,Contracts,22901.05
+2026,Operations,2026-09,Salaries,655236.56
+2026,Operations,2026-09,Travel,13190.25
+2026,Operations,2026-09,Training,8455.55
+2026,Operations,2026-09,Equipment,11011.70
+2026,Operations,2026-09,Contracts,24558.30
+2026,Operations,2026-10,Salaries,719320.91
+2026,Operations,2026-10,Travel,11489.60
+2026,Operations,2026-10,Training,7709.60
+2026,Operations,2026-10,Equipment,9936.02
+2026,Operations,2026-10,Contracts,22863.82
+2026,Operations,2026-11,Salaries,712393.06
+2026,Operations,2026-11,Travel,12240.79
+2026,Operations,2026-11,Training,7917.31
+2026,Operations,2026-11,Equipment,10585.58
+2026,Operations,2026-11,Contracts,24776.14
+2026,Operations,2026-12,Salaries,648252.25
+2026,Operations,2026-12,Travel,11641.10
+2026,Operations,2026-12,Training,8469.25
+2026,Operations,2026-12,Equipment,11190.40
+2026,Operations,2026-12,Contracts,24507.39
+2026,Engineering,2026-01,Salaries,576706.92
+2026,Engineering,2026-01,Travel,11191.21
+2026,Engineering,2026-01,Training,6727.64
+2026,Engineering,2026-01,Equipment,9021.19
+2026,Engineering,2026-01,Contracts,21071.06
+2026,Engineering,2026-02,Salaries,562987.31
+2026,Engineering,2026-02,Travel,9717.28
+2026,Engineering,2026-02,Training,6302.76
+2026,Engineering,2026-02,Equipment,8972.50
+2026,Engineering,2026-02,Contracts,22309.86
+2026,Engineering,2026-03,Salaries,561738.71
+2026,Engineering,2026-03,Travel,10274.16
+2026,Engineering,2026-03,Training,6884.75
+2026,Engineering,2026-03,Equipment,9166.94
+2026,Engineering,2026-03,Contracts,20277.31
+2026,Engineering,2026-04,Salaries,572274.17
+2026,Engineering,2026-04,Travel,10797.50
+2026,Engineering,2026-04,Training,7309.00
+2026,Engineering,2026-04,Equipment,8455.55
+2026,Engineering,2026-04,Contracts,19166.46
+2026,Engineering,2026-05,Salaries,629658.29
+2026,Engineering,2026-05,Travel,10569.17
+2026,Engineering,2026-05,Training,6597.99
+2026,Engineering,2026-05,Equipment,9332.48
+2026,Engineering,2026-05,Contracts,20542.58
+2026,Engineering,2026-06,Salaries,578870.37
+2026,Engineering,2026-06,Travel,11224.71
+2026,Engineering,2026-06,Training,7110.34
+2026,Engineering,2026-06,Equipment,9179.70
+2026,Engineering,2026-06,Contracts,21763.92
+2026,Engineering,2026-07,Salaries,596564.96
+2026,Engineering,2026-07,Travel,10891.20
+2026,Engineering,2026-07,Training,6485.39
+2026,Engineering,2026-07,Equipment,8119.98
+2026,Engineering,2026-07,Contracts,19683.10
+2026,Engineering,2026-08,Salaries,564812.64
+2026,Engineering,2026-08,Travel,10004.99
+2026,Engineering,2026-08,Training,7156.88
+2026,Engineering,2026-08,Equipment,9401.83
+2026,Engineering,2026-08,Contracts,22148.74
+2026,Engineering,2026-09,Salaries,637490.73
+2026,Engineering,2026-09,Travel,10639.49
+2026,Engineering,2026-09,Training,6385.31
+2026,Engineering,2026-09,Equipment,8244.66
+2026,Engineering,2026-09,Contracts,19215.55
+2026,Engineering,2026-10,Salaries,567189.84
+2026,Engineering,2026-10,Travel,10114.51
+2026,Engineering,2026-10,Training,7017.02
+2026,Engineering,2026-10,Equipment,8717.33
+2026,Engineering,2026-10,Contracts,19872.45
+2026,Engineering,2026-11,Salaries,635388.82
+2026,Engineering,2026-11,Travel,10418.52
+2026,Engineering,2026-11,Training,6611.28
+2026,Engineering,2026-11,Equipment,8700.95
+2026,Engineering,2026-11,Contracts,19407.36
+2026,Engineering,2026-12,Salaries,588440.29
+2026,Engineering,2026-12,Travel,9795.66
+2026,Engineering,2026-12,Training,6359.06
+2026,Engineering,2026-12,Equipment,9381.99
+2026,Engineering,2026-12,Contracts,20257.86
+2026,Information Technology,2026-01,Salaries,328124.18
+2026,Information Technology,2026-01,Travel,5461.63
+2026,Information Technology,2026-01,Training,3554.37
+2026,Information Technology,2026-01,Equipment,5158.05
+2026,Information Technology,2026-01,Contracts,11161.24
+2026,Information Technology,2026-02,Salaries,315448.02
+2026,Information Technology,2026-02,Travel,6155.89
+2026,Information Technology,2026-02,Training,3937.85
+2026,Information Technology,2026-02,Equipment,4468.82
+2026,Information Technology,2026-02,Contracts,11783.54
+2026,Information Technology,2026-03,Salaries,321329.83
+2026,Information Technology,2026-03,Travel,5886.58
+2026,Information Technology,2026-03,Training,3588.88
+2026,Information Technology,2026-03,Equipment,4601.37
+2026,Information Technology,2026-03,Contracts,11579.53
+2026,Information Technology,2026-04,Salaries,317266.55
+2026,Information Technology,2026-04,Travel,6162.10
+2026,Information Technology,2026-04,Training,3566.54
+2026,Information Technology,2026-04,Equipment,4583.92
+2026,Information Technology,2026-04,Contracts,11609.36
+2026,Information Technology,2026-05,Salaries,332489.67
+2026,Information Technology,2026-05,Travel,5958.96
+2026,Information Technology,2026-05,Training,3747.48
+2026,Information Technology,2026-05,Equipment,5161.49
+2026,Information Technology,2026-05,Contracts,11477.99
+2026,Information Technology,2026-06,Salaries,313462.37
+2026,Information Technology,2026-06,Travel,5447.91
+2026,Information Technology,2026-06,Training,3899.11
+2026,Information Technology,2026-06,Equipment,5157.03
+2026,Information Technology,2026-06,Contracts,11115.17
+2026,Information Technology,2026-07,Salaries,312440.85
+2026,Information Technology,2026-07,Travel,5370.66
+2026,Information Technology,2026-07,Training,3473.37
+2026,Information Technology,2026-07,Equipment,4953.06
+2026,Information Technology,2026-07,Contracts,12057.21
+2026,Information Technology,2026-08,Salaries,319254.36
+2026,Information Technology,2026-08,Travel,5617.58
+2026,Information Technology,2026-08,Training,3634.47
+2026,Information Technology,2026-08,Equipment,4855.98
+2026,Information Technology,2026-08,Contracts,12146.30
+2026,Information Technology,2026-09,Salaries,323501.26
+2026,Information Technology,2026-09,Travel,5278.13
+2026,Information Technology,2026-09,Training,3976.92
+2026,Information Technology,2026-09,Equipment,4594.98
+2026,Information Technology,2026-09,Contracts,11046.83
+2026,Information Technology,2026-10,Salaries,303619.17
+2026,Information Technology,2026-10,Travel,6156.13
+2026,Information Technology,2026-10,Training,3486.75
+2026,Information Technology,2026-10,Equipment,4639.66
+2026,Information Technology,2026-10,Contracts,12139.70
+2026,Information Technology,2026-11,Salaries,339029.38
+2026,Information Technology,2026-11,Travel,6056.00
+2026,Information Technology,2026-11,Training,3484.26
+2026,Information Technology,2026-11,Equipment,4854.05
+2026,Information Technology,2026-11,Contracts,10798.32
+2026,Information Technology,2026-12,Salaries,326132.73
+2026,Information Technology,2026-12,Travel,6034.29
+2026,Information Technology,2026-12,Training,3784.36
+2026,Information Technology,2026-12,Equipment,4688.61
+2026,Information Technology,2026-12,Contracts,11221.72
+2026,Sales,2026-01,Salaries,439803.07
+2026,Sales,2026-01,Travel,8344.18
+2026,Sales,2026-01,Training,5449.90
+2026,Sales,2026-01,Equipment,6174.12
+2026,Sales,2026-01,Contracts,16065.93
+2026,Sales,2026-02,Salaries,440744.15
+2026,Sales,2026-02,Travel,8083.07
+2026,Sales,2026-02,Training,5574.96
+2026,Sales,2026-02,Equipment,7179.87
+2026,Sales,2026-02,Contracts,16417.75
+2026,Sales,2026-03,Salaries,455585.49
+2026,Sales,2026-03,Travel,7295.99
+2026,Sales,2026-03,Training,5313.48
+2026,Sales,2026-03,Equipment,6925.26
+2026,Sales,2026-03,Contracts,15584.69
+2026,Sales,2026-04,Salaries,452875.38
+2026,Sales,2026-04,Travel,8558.15
+2026,Sales,2026-04,Training,5126.98
+2026,Sales,2026-04,Equipment,6633.51
+2026,Sales,2026-04,Contracts,15414.41
+2026,Sales,2026-05,Salaries,417836.73
+2026,Sales,2026-05,Travel,8181.36
+2026,Sales,2026-05,Training,4994.45
+2026,Sales,2026-05,Equipment,6647.44
+2026,Sales,2026-05,Contracts,16564.40
+2026,Sales,2026-06,Salaries,426852.09
+2026,Sales,2026-06,Travel,7767.59
+2026,Sales,2026-06,Training,5407.22
+2026,Sales,2026-06,Equipment,6261.97
+2026,Sales,2026-06,Contracts,17120.34
+2026,Sales,2026-07,Salaries,459835.54
+2026,Sales,2026-07,Travel,8322.95
+2026,Sales,2026-07,Training,5017.80
+2026,Sales,2026-07,Equipment,6174.58
+2026,Sales,2026-07,Contracts,15348.75
+2026,Sales,2026-08,Salaries,486829.58
+2026,Sales,2026-08,Travel,7705.83
+2026,Sales,2026-08,Training,5093.15
+2026,Sales,2026-08,Equipment,7136.06
+2026,Sales,2026-08,Contracts,15436.26
+2026,Sales,2026-09,Salaries,428525.38
+2026,Sales,2026-09,Travel,7948.25
+2026,Sales,2026-09,Training,5170.07
+2026,Sales,2026-09,Equipment,6521.93
+2026,Sales,2026-09,Contracts,15461.69
+2026,Sales,2026-10,Salaries,427706.94
+2026,Sales,2026-10,Travel,7641.65
+2026,Sales,2026-10,Training,5229.41
+2026,Sales,2026-10,Equipment,6293.17
+2026,Sales,2026-10,Contracts,14805.47
+2026,Sales,2026-11,Salaries,465555.51
+2026,Sales,2026-11,Travel,8259.25
+2026,Sales,2026-11,Training,4991.40
+2026,Sales,2026-11,Equipment,7121.42
+2026,Sales,2026-11,Contracts,15452.05
+2026,Sales,2026-12,Salaries,456675.77
+2026,Sales,2026-12,Travel,7338.53
+2026,Sales,2026-12,Training,5069.11
+2026,Sales,2026-12,Equipment,6516.97
+2026,Sales,2026-12,Contracts,16343.30
+2026,Finance,2026-01,Salaries,304274.39
+2026,Finance,2026-01,Travel,5712.16
+2026,Finance,2026-01,Training,3756.93
+2026,Finance,2026-01,Equipment,4530.39
+2026,Finance,2026-01,Contracts,10407.39
+2026,Finance,2026-02,Salaries,282129.29
+2026,Finance,2026-02,Travel,4969.47
+2026,Finance,2026-02,Training,3635.18
+2026,Finance,2026-02,Equipment,4209.23
+2026,Finance,2026-02,Contracts,10619.47
+2026,Finance,2026-03,Salaries,282137.21
+2026,Finance,2026-03,Travel,4934.21
+2026,Finance,2026-03,Training,3748.62
+2026,Finance,2026-03,Equipment,4608.77
+2026,Finance,2026-03,Contracts,10115.98
+2026,Finance,2026-04,Salaries,325224.34
+2026,Finance,2026-04,Travel,4986.21
+2026,Finance,2026-04,Training,3760.28
+2026,Finance,2026-04,Equipment,4282.69
+2026,Finance,2026-04,Contracts,10080.05
+2026,Finance,2026-05,Salaries,304110.42
+2026,Finance,2026-05,Travel,5147.13
+2026,Finance,2026-05,Training,3423.50
+2026,Finance,2026-05,Equipment,4647.46
+2026,Finance,2026-05,Contracts,10172.83
+2026,Finance,2026-06,Salaries,290651.22
+2026,Finance,2026-06,Travel,5564.24
+2026,Finance,2026-06,Training,3489.43
+2026,Finance,2026-06,Equipment,4216.52
+2026,Finance,2026-06,Contracts,9935.88
+2026,Finance,2026-07,Salaries,305158.81
+2026,Finance,2026-07,Travel,4923.05
+2026,Finance,2026-07,Training,3637.82
+2026,Finance,2026-07,Equipment,4684.84
+2026,Finance,2026-07,Contracts,11338.81
+2026,Finance,2026-08,Salaries,298439.34
+2026,Finance,2026-08,Travel,5036.02
+2026,Finance,2026-08,Training,3580.91
+2026,Finance,2026-08,Equipment,4784.49
+2026,Finance,2026-08,Contracts,11319.37
+2026,Finance,2026-09,Salaries,301116.00
+2026,Finance,2026-09,Travel,5752.84
+2026,Finance,2026-09,Training,3649.34
+2026,Finance,2026-09,Equipment,4508.72
+2026,Finance,2026-09,Contracts,11362.34
+2026,Finance,2026-10,Salaries,289327.27
+2026,Finance,2026-10,Travel,5641.10
+2026,Finance,2026-10,Training,3660.46
+2026,Finance,2026-10,Equipment,4426.16
+2026,Finance,2026-10,Contracts,10931.14
+2026,Finance,2026-11,Salaries,284681.40
+2026,Finance,2026-11,Travel,5424.56
+2026,Finance,2026-11,Training,3628.98
+2026,Finance,2026-11,Equipment,4847.16
+2026,Finance,2026-11,Contracts,10984.68
+2026,Finance,2026-12,Salaries,316506.59
+2026,Finance,2026-12,Travel,5699.46
+2026,Finance,2026-12,Training,3480.11
+2026,Finance,2026-12,Equipment,4656.35
+2026,Finance,2026-12,Contracts,10562.31
+2026,Facilities,2026-01,Salaries,209617.79
+2026,Facilities,2026-01,Travel,3447.51
+2026,Facilities,2026-01,Training,2397.40
+2026,Facilities,2026-01,Equipment,2968.71
+2026,Facilities,2026-01,Contracts,6812.78
+2026,Facilities,2026-02,Salaries,211794.49
+2026,Facilities,2026-02,Travel,3386.54
+2026,Facilities,2026-02,Training,2198.00
+2026,Facilities,2026-02,Equipment,3001.58
+2026,Facilities,2026-02,Contracts,7027.86
+2026,Facilities,2026-03,Salaries,193098.65
+2026,Facilities,2026-03,Travel,3816.55
+2026,Facilities,2026-03,Training,2490.74
+2026,Facilities,2026-03,Equipment,3180.23
+2026,Facilities,2026-03,Contracts,7424.80
+2026,Facilities,2026-04,Salaries,213059.90
+2026,Facilities,2026-04,Travel,3801.44
+2026,Facilities,2026-04,Training,2221.70
+2026,Facilities,2026-04,Equipment,3140.92
+2026,Facilities,2026-04,Contracts,7138.41
+2026,Facilities,2026-05,Salaries,204113.44
+2026,Facilities,2026-05,Travel,3517.16
+2026,Facilities,2026-05,Training,2527.03
+2026,Facilities,2026-05,Equipment,2953.87
+2026,Facilities,2026-05,Contracts,7438.70
+2026,Facilities,2026-06,Salaries,210714.79
+2026,Facilities,2026-06,Travel,3790.65
+2026,Facilities,2026-06,Training,2294.25
+2026,Facilities,2026-06,Equipment,3192.35
+2026,Facilities,2026-06,Contracts,7657.82
+2026,Facilities,2026-07,Salaries,193292.79
+2026,Facilities,2026-07,Travel,3526.85
+2026,Facilities,2026-07,Training,2318.31
+2026,Facilities,2026-07,Equipment,2861.01
+2026,Facilities,2026-07,Contracts,7433.31
+2026,Facilities,2026-08,Salaries,195970.42
+2026,Facilities,2026-08,Travel,3450.20
+2026,Facilities,2026-08,Training,2361.90
+2026,Facilities,2026-08,Equipment,3073.63
+2026,Facilities,2026-08,Contracts,7475.49
+2026,Facilities,2026-09,Salaries,209899.86
+2026,Facilities,2026-09,Travel,3685.43
+2026,Facilities,2026-09,Training,2241.15
+2026,Facilities,2026-09,Equipment,2861.07
+2026,Facilities,2026-09,Contracts,7718.57
+2026,Facilities,2026-10,Salaries,208758.67
+2026,Facilities,2026-10,Travel,3513.04
+2026,Facilities,2026-10,Training,2245.12
+2026,Facilities,2026-10,Equipment,2869.55
+2026,Facilities,2026-10,Contracts,7160.72
+2026,Facilities,2026-11,Salaries,197067.90
+2026,Facilities,2026-11,Travel,3632.10
+2026,Facilities,2026-11,Training,2335.27
+2026,Facilities,2026-11,Equipment,2930.58
+2026,Facilities,2026-11,Contracts,7470.10
+2026,Facilities,2026-12,Salaries,194833.26
+2026,Facilities,2026-12,Travel,3843.06
+2026,Facilities,2026-12,Training,2513.91
+2026,Facilities,2026-12,Equipment,3164.01
+2026,Facilities,2026-12,Contracts,7572.41
+2026,Human Resources,2026-01,Salaries,159385.96
+2026,Human Resources,2026-01,Travel,2561.31
+2026,Human Resources,2026-01,Training,1616.68
+2026,Human Resources,2026-01,Equipment,2211.34
+2026,Human Resources,2026-01,Contracts,5422.54
+2026,Human Resources,2026-02,Salaries,159770.64
+2026,Human Resources,2026-02,Travel,2722.58
+2026,Human Resources,2026-02,Training,1824.26
+2026,Human Resources,2026-02,Equipment,2233.49
+2026,Human Resources,2026-02,Contracts,4827.18
+2026,Human Resources,2026-03,Salaries,158767.93
+2026,Human Resources,2026-03,Travel,2450.61
+2026,Human Resources,2026-03,Training,1640.06
+2026,Human Resources,2026-03,Equipment,2033.37
+2026,Human Resources,2026-03,Contracts,5607.27
+2026,Human Resources,2026-04,Salaries,147717.61
+2026,Human Resources,2026-04,Travel,2782.59
+2026,Human Resources,2026-04,Training,1632.38
+2026,Human Resources,2026-04,Equipment,2277.82
+2026,Human Resources,2026-04,Contracts,5207.94
+2026,Human Resources,2026-05,Salaries,149808.73
+2026,Human Resources,2026-05,Travel,2580.34
+2026,Human Resources,2026-05,Training,1715.57
+2026,Human Resources,2026-05,Equipment,2290.07
+2026,Human Resources,2026-05,Contracts,4906.49
+2026,Human Resources,2026-06,Salaries,154919.73
+2026,Human Resources,2026-06,Travel,2642.22
+2026,Human Resources,2026-06,Training,1603.62
+2026,Human Resources,2026-06,Equipment,2223.63
+2026,Human Resources,2026-06,Contracts,5382.59
+2026,Human Resources,2026-07,Salaries,151754.30
+2026,Human Resources,2026-07,Travel,2523.91
+2026,Human Resources,2026-07,Training,1741.02
+2026,Human Resources,2026-07,Equipment,2055.32
+2026,Human Resources,2026-07,Contracts,5072.90
+2026,Human Resources,2026-08,Salaries,158073.75
+2026,Human Resources,2026-08,Travel,2563.46
+2026,Human Resources,2026-08,Training,1742.74
+2026,Human Resources,2026-08,Equipment,2317.38
+2026,Human Resources,2026-08,Contracts,5239.52
+2026,Human Resources,2026-09,Salaries,146120.10
+2026,Human Resources,2026-09,Travel,2575.79
+2026,Human Resources,2026-09,Training,1564.06
+2026,Human Resources,2026-09,Equipment,2197.37
+2026,Human Resources,2026-09,Contracts,5489.91
+2026,Human Resources,2026-10,Salaries,141187.22
+2026,Human Resources,2026-10,Travel,2679.30
+2026,Human Resources,2026-10,Training,1813.37
+2026,Human Resources,2026-10,Equipment,2178.46
+2026,Human Resources,2026-10,Contracts,5295.73
+2026,Human Resources,2026-11,Salaries,159740.51
+2026,Human Resources,2026-11,Travel,2648.57
+2026,Human Resources,2026-11,Training,1672.29
+2026,Human Resources,2026-11,Equipment,2253.87
+2026,Human Resources,2026-11,Contracts,5612.95
+2026,Human Resources,2026-12,Salaries,137723.07
+2026,Human Resources,2026-12,Travel,2481.77
+2026,Human Resources,2026-12,Training,1797.13
+2026,Human Resources,2026-12,Equipment,2197.75
+2026,Human Resources,2026-12,Contracts,4952.85
+2026,Legal,2026-01,Salaries,111803.35
+2026,Legal,2026-01,Travel,1889.51
+2026,Legal,2026-01,Training,1263.48
+2026,Legal,2026-01,Equipment,1452.30
+2026,Legal,2026-01,Contracts,3637.83
+2026,Legal,2026-02,Salaries,104215.60
+2026,Legal,2026-02,Travel,1811.25
+2026,Legal,2026-02,Training,1131.85
+2026,Legal,2026-02,Equipment,1625.43
+2026,Legal,2026-02,Contracts,3752.31
+2026,Legal,2026-03,Salaries,101133.85
+2026,Legal,2026-03,Travel,1770.78
+2026,Legal,2026-03,Training,1132.25
+2026,Legal,2026-03,Equipment,1529.22
+2026,Legal,2026-03,Contracts,3365.58
+2026,Legal,2026-04,Salaries,96395.52
+2026,Legal,2026-04,Travel,1793.83
+2026,Legal,2026-04,Training,1153.26
+2026,Legal,2026-04,Equipment,1574.29
+2026,Legal,2026-04,Contracts,3609.80
+2026,Legal,2026-05,Salaries,107893.91
+2026,Legal,2026-05,Travel,1952.36
+2026,Legal,2026-05,Training,1210.93
+2026,Legal,2026-05,Equipment,1489.05
+2026,Legal,2026-05,Contracts,3516.02
+2026,Legal,2026-06,Salaries,110764.23
+2026,Legal,2026-06,Travel,1697.82
+2026,Legal,2026-06,Training,1201.41
+2026,Legal,2026-06,Equipment,1653.32
+2026,Legal,2026-06,Contracts,3720.11
+2026,Legal,2026-07,Salaries,106783.84
+2026,Legal,2026-07,Travel,1739.81
+2026,Legal,2026-07,Training,1151.19
+2026,Legal,2026-07,Equipment,1419.91
+2026,Legal,2026-07,Contracts,3886.17
+2026,Legal,2026-08,Salaries,103235.57
+2026,Legal,2026-08,Travel,1962.96
+2026,Legal,2026-08,Training,1105.57
+2026,Legal,2026-08,Equipment,1483.60
+2026,Legal,2026-08,Contracts,3714.02
+2026,Legal,2026-09,Salaries,95611.67
+2026,Legal,2026-09,Travel,1691.06
+2026,Legal,2026-09,Training,1207.39
+2026,Legal,2026-09,Equipment,1471.58
+2026,Legal,2026-09,Contracts,3863.85
+2026,Legal,2026-10,Salaries,111724.53
+2026,Legal,2026-10,Travel,1960.75
+2026,Legal,2026-10,Training,1128.30
+2026,Legal,2026-10,Equipment,1588.71
+2026,Legal,2026-10,Contracts,3556.01
+2026,Legal,2026-11,Salaries,104507.13
+2026,Legal,2026-11,Travel,1844.13
+2026,Legal,2026-11,Training,1166.67
+2026,Legal,2026-11,Equipment,1450.17
+2026,Legal,2026-11,Contracts,3885.22
+2026,Legal,2026-12,Salaries,102686.36
+2026,Legal,2026-12,Travel,1850.24
+2026,Legal,2026-12,Training,1238.19
+2026,Legal,2026-12,Equipment,1441.68
+2026,Legal,2026-12,Contracts,3633.58
+2026,Communications,2026-01,Salaries,20464.74
+2026,Communications,2026-01,Travel,369.39
+2026,Communications,2026-01,Training,255.95
+2026,Communications,2026-01,Contracts,773.52
+2026,Communications,2026-02,Salaries,21616.97
+2026,Communications,2026-02,Travel,390.41
+2026,Communications,2026-02,Training,244.84
+2026,Communications,2026-02,Contracts,815.03
+2026,Communications,2026-03,Salaries,20646.30
+2026,Communications,2026-03,Travel,394.32
+2026,Communications,2026-03,Training,267.21
+2026,Communications,2026-03,Contracts,773.21
+2026,Communications,2026-04,Salaries,23542.87
+2026,Communications,2026-04,Travel,404.66
+2026,Communications,2026-04,Training,244.15
+2026,Communications,2026-04,Contracts,752.94
+2026,Communications,2026-05,Salaries,23914.84
+2026,Communications,2026-05,Travel,366.64
+2026,Communications,2026-05,Training,275.01
+2026,Communications,2026-05,Contracts,787.15
+2026,Communications,2026-06,Salaries,22940.21
+2026,Communications,2026-06,Travel,381.58
+2026,Communications,2026-06,Training,242.67
+2026,Communications,2026-06,Contracts,773.18
+2026,Communications,2026-07,Salaries,23864.50
+2026,Communications,2026-07,Travel,366.01
+2026,Communications,2026-07,Training,262.48
+2026,Communications,2026-07,Contracts,770.66
+2026,Communications,2026-08,Salaries,22221.22
+2026,Communications,2026-08,Travel,388.92
+2026,Communications,2026-08,Training,263.34
+2026,Communications,2026-08,Contracts,729.34
+2026,Communications,2026-09,Salaries,20967.98
+2026,Communications,2026-09,Travel,368.59
+2026,Communications,2026-09,Training,250.16
+2026,Communications,2026-09,Contracts,803.11
+2026,Communications,2026-10,Salaries,23129.83
+2026,Communications,2026-10,Travel,398.48
+2026,Communications,2026-10,Training,269.83
+2026,Communications,2026-10,Contracts,797.70
+2026,Communications,2026-11,Salaries,20990.88
+2026,Communications,2026-11,Travel,418.65
+2026,Communications,2026-11,Training,235.20
+2026,Communications,2026-11,Contracts,802.35
+2026,Communications,2026-12,Salaries,23222.91
+2026,Communications,2026-12,Travel,363.00
+2026,Communications,2026-12,Training,250.13
+2026,Communications,2026-12,Contracts,718.70

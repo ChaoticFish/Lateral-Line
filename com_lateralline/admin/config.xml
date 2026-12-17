@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <fieldset name="data" label="COM_LATERALLINE_CONFIG_DATA" description="COM_LATERALLINE_CONFIG_DATA_DESC">
+        <field name="data_folder" type="text" label="COM_LATERALLINE_CONFIG_DATA_FOLDER" description="COM_LATERALLINE_CONFIG_DATA_FOLDER_DESC" default="lateralline-data" filter="string" size="50" />
+        <field name="max_upload_mb" type="number" label="COM_LATERALLINE_CONFIG_MAX_UPLOAD" description="COM_LATERALLINE_CONFIG_MAX_UPLOAD_DESC" default="10" min="1" max="10" step="1" filter="integer" />
+        <field name="default_min_group" type="number" label="COM_LATERALLINE_CONFIG_MIN_GROUP" description="COM_LATERALLINE_CONFIG_MIN_GROUP_DESC" default="5" min="0" max="50" step="1" filter="integer" />
+    </fieldset>
+    <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
+        <field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" validate="rules" filter="rules" component="com_lateralline" section="component" />
+    </fieldset>
+</config>

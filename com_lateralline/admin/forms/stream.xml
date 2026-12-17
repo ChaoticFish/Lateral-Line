@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fieldset name="main">
+        <field name="id" type="hidden" default="0" />
+        <field name="type" type="hidden" default="file" />
+        <field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255" size="60" />
+        <field name="alias" type="text" label="COM_LATERALLINE_FIELD_STREAM_ALIAS" description="COM_LATERALLINE_FIELD_STREAM_ALIAS_DESC" maxlength="190" />
+        <field name="published" type="list" label="JSTATUS" default="1" validate="options">
+            <option value="1">JPUBLISHED</option>
+            <option value="0">JUNPUBLISHED</option>
+        </field>
+        <field name="access" type="accesslevel" label="JFIELD_ACCESS_LABEL" description="COM_LATERALLINE_FIELD_ACCESS_STREAM_DESC" default="1" />
+        <field name="upload" type="file" label="COM_LATERALLINE_FIELD_UPLOAD" description="COM_LATERALLINE_FIELD_UPLOAD_DESC" accept=".csv,.json" />
+    </fieldset>
+    <fields name="settings">
+        <fieldset name="privacy">
+            <field name="min_group" type="number" label="COM_LATERALLINE_FIELD_MIN_GROUP" description="COM_LATERALLINE_FIELD_MIN_GROUP_DESC" default="5" min="0" max="50" step="1" filter="integer" />
+        </fieldset>
+        <fieldset name="reading">
+            <field name="date_order" type="list" label="COM_LATERALLINE_FIELD_DATE_ORDER" description="COM_LATERALLINE_FIELD_DATE_ORDER_DESC" default="mdy" validate="options">
+                <option value="mdy">COM_LATERALLINE_DATE_MDY</option>
+                <option value="dmy">COM_LATERALLINE_DATE_DMY</option>
+            </field>
+            <field name="fiscal_start" type="list" label="COM_LATERALLINE_FIELD_FISCAL_START" description="COM_LATERALLINE_FIELD_FISCAL_START_DESC" default="1" validate="options">
+                <option value="1">JANUARY</option>
+                <option value="2">FEBRUARY</option>
+                <option value="3">MARCH</option>
+                <option value="4">APRIL</option>
+                <option value="5">MAY</option>
+                <option value="6">JUNE</option>
+                <option value="7">JULY</option>
+                <option value="8">AUGUST</option>
+                <option value="9">SEPTEMBER</option>
+                <option value="10">OCTOBER</option>
+                <option value="11">NOVEMBER</option>
+                <option value="12">DECEMBER</option>
+            </field>
+        </fieldset>
+        <fieldset name="linked">
+            <field name="left" type="sql" label="COM_LATERALLINE_FIELD_LEFT" description="COM_LATERALLINE_FIELD_LEFT_DESC" query="SELECT id AS value, title AS text FROM #__lateralline_streams WHERE type = 'file' ORDER BY title" key_field="value" value_field="text">
+                <option value="">COM_LATERALLINE_SELECT_STREAM</option>
+            </field>
+            <field name="right" type="sql" label="COM_LATERALLINE_FIELD_RIGHT" description="COM_LATERALLINE_FIELD_RIGHT_DESC" query="SELECT id AS value, title AS text FROM #__lateralline_streams WHERE type = 'file' ORDER BY title" key_field="value" value_field="text">
+                <option value="">COM_LATERALLINE_SELECT_STREAM</option>
+            </field>
+            <field name="prefix" type="text" label="COM_LATERALLINE_FIELD_PREFIX" description="COM_LATERALLINE_FIELD_PREFIX_DESC" default="actual_" maxlength="20" filter="string" />
+            <field name="aggregate" type="radio" label="COM_LATERALLINE_FIELD_AGGREGATE" description="COM_LATERALLINE_FIELD_AGGREGATE_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+                <option value="0">JNO</option>
+                <option value="1">JYES</option>
+            </field>
+            <field name="mode" type="list" label="COM_LATERALLINE_FIELD_MODE" description="COM_LATERALLINE_FIELD_MODE_DESC" default="left" validate="options">
+                <option value="left">COM_LATERALLINE_MODE_LEFT</option>
+                <option value="full">COM_LATERALLINE_MODE_FULL</option>
+            </field>
+        </fieldset>
+    </fields>
+</form>

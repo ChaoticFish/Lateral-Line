@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<metadata>
+    <layout title="COM_LATERALLINE_AQUARIUM_VIEW_TITLE">
+        <message>COM_LATERALLINE_AQUARIUM_VIEW_DESC</message>
+    </layout>
+    <fields name="request">
+        <fieldset name="request">
+            <field name="id" type="sql" label="COM_LATERALLINE_AQUARIUM_FIELD" description="COM_LATERALLINE_AQUARIUM_FIELD_DESC" query="SELECT id AS value, title AS text FROM #__lateralline_aquariums ORDER BY title" key_field="value" value_field="text" required="true">
+                <option value="">COM_LATERALLINE_SELECT_AQUARIUM</option>
+            </field>
+        </fieldset>
+    </fields>
+</metadata>
