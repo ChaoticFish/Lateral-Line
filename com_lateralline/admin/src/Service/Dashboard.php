@@ -12,6 +12,7 @@
 namespace ChaoticFishDesign\Component\LateralLine\Administrator\Service;
 
 use ChaoticFishDesign\Component\LateralLine\Administrator\Data\Query;
+use ChaoticFishDesign\Component\LateralLine\Administrator\Data\Spec;
 use Joomla\CMS\User\User;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -130,6 +131,7 @@ final class Dashboard
             $hatch[$f['id']] = $f;
         }
 
+        $pos          = (array) ($layout['pos'] ?? []);
         $spec['pool'] = array_values($base + $hatch);
         $fish         = [];
 
@@ -147,16 +149,64 @@ final class Dashboard
             }
         }
 
+        // positions people chose (snapped to the grid) replace the saved ones
+        foreach ($fish as $i => $f) {
+            if (isset($pos[$f['id']])) {
+                $fish[$i]['grid'] = $pos[$f['id']];
+            }
+        }
+
         $spec['fish'] = $fish;
 
         return $spec;
     }
 
     /**
+     * Positions that are safe to keep: whole numbers, on the 12-column grid, not smaller than the fish type allows.
+     *
+     * @param   mixed  $given  id => {x, y, w, h}
+     * @param   array  $types  id => fish type
+     *
+     * @return  array<string,array{x:int,y:int,w:int,h:int}>
+     */
+    public static function cleanPositions(mixed $given, array $types): array
+    {
+        $out = [];
+
+        foreach ((array) $given as $id => $g) {
+            $id = (string) $id;
+
+            if (!isset($types[$id]) || !is_array($g) || count($out) >= 60) {
+                continue;
+            }
+
+            foreach (['x', 'y', 'w', 'h'] as $k) {
+                if (!isset($g[$k]) || !is_numeric($g[$k]) || (int) $g[$k] != $g[$k]) {
+                    continue 2;
+                }
+            }
+
+            [$mw, $mh] = Spec::MIN_SIZE[$types[$id]] ?? [1, 1];
+            $x = (int) $g['x'];
+            $y = (int) $g['y'];
+            $w = (int) $g['w'];
+            $h = (int) $g['h'];
+
+            if ($x < 0 || $y < 0 || $y > 200 || $w < $mw || $h < $mh || $h > 60 || $x + $w > Spec::GRID_COLUMNS) {
+                continue;
+            }
+
+            $out[$id] = ['x' => $x, 'y' => $y, 'w' => $w, 'h' => $h];
+        }
+
+        return $out;
+    }
+
+    /**
      * Keep only what makes sense for this Aquarium and visitor: Hatchery ids that exist and are readable,
      * fish ids that exist on the page. Used before saving, so a saved layout never holds junk.
      *
-     * @return  array{add: list<string>, remove: list<string>}
+     * @return  array{add: list<string>, remove: list<string>, pos: array}
      */
     public function cleanLayout(array $spec, array $given): array
     {
@@ -165,7 +215,27 @@ final class Dashboard
         $add    = array_values(array_unique(array_filter(array_map('strval', (array) ($given['add'] ?? [])), static fn($i) => in_array($i, $hatch, true))));
         $remove = array_values(array_unique(array_filter(array_map('strval', (array) ($given['remove'] ?? [])), static fn($i) => in_array($i, $fish, true))));
 
-        return ['add' => array_slice($add, 0, 30), 'remove' => array_slice($remove, 0, 40)];
+        $types = [];
+
+        foreach ((array) ($spec['fish'] ?? []) as $f) {
+            $types[$f['id']] = $f['type'];
+        }
+
+        foreach ((array) ($spec['hatchery'] ?? []) as $f) {
+            $types[$f['id']] = $f['type'];
+        }
+
+        $pos = $given['pos'] ?? [];
+
+        if (is_string($pos)) {
+            $pos = json_decode($pos, true, 6);
+        }
+
+        return [
+            'add'    => array_slice($add, 0, 30),
+            'remove' => array_slice($remove, 0, 40),
+            'pos'    => self::cleanPositions($pos, $types),
+        ];
     }
 
     /**

@@ -407,6 +407,70 @@
 .ll-h-foot {
   margin: 14px 0 6px;
 }
+.ll-arrangebar {
+  background: var(--ll-surface);
+  border: 1px dashed var(--ll-s1);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+}
+.ll-arrangebar[hidden] {
+  display: none;
+}
+.ll-arrange-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 0;
+}
+.ll-arranging .ll-fish {
+  outline: 2px dashed var(--ll-s1);
+  outline-offset: -2px;
+  position: relative;
+}
+.ll-handle {
+  background: var(--ll-ink);
+  border: 2px solid var(--ll-surface);
+  border-radius: 6px;
+  color: var(--ll-surface);
+  font: inherit;
+  font-size: .75rem;
+  line-height: 1;
+  padding: 4px 8px;
+  position: absolute;
+  touch-action: none;
+  z-index: 3;
+}
+.ll-handle:focus-visible {
+  outline: 3px solid var(--ll-s1);
+  outline-offset: 2px;
+}
+.ll-move {
+  cursor: grab;
+  left: 10px;
+  top: -12px;
+}
+.ll-size {
+  bottom: -6px;
+  cursor: nwse-resize;
+  height: 24px;
+  padding: 0;
+  right: -6px;
+  width: 24px;
+}
+.ll-ghost {
+  background: rgba(37, 125, 224, .15);
+  border: 2px dashed var(--ll-s1);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+.ll-dragging {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  opacity: .9;
+  z-index: 5;
+}
 @media (max-width: 700px) {
   .ll-grid {
     grid-auto-rows: auto;
@@ -419,6 +483,9 @@
   }
   .ll-top {
     flex-direction: column;
+  }
+  .ll-arrange-btn, .ll-arrangebar {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

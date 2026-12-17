@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.2.0';
+  var VERSION = '0.3.0';
   var root = document.querySelector('[data-ll-aquarium]');
   var specEl = document.querySelector('[data-ll-spec]');
 
@@ -167,9 +167,41 @@
   /* every fish this visitor may read; "layout" says which are on the page */
   var defs = {};
   var order = {};
-  var layout = { add: ((spec.layout && spec.layout.add) || []).slice(), remove: ((spec.layout && spec.layout.remove) || []).slice() };
+  var layout = {
+    add: ((spec.layout && spec.layout.add) || []).slice(),
+    remove: ((spec.layout && spec.layout.remove) || []).slice(),
+    pos: (spec.layout && spec.layout.pos && !Array.isArray(spec.layout.pos)) ? JSON.parse(JSON.stringify(spec.layout.pos)) : {}
+  };
+  var COLS = 12;
 
   spec.fish.forEach(function (d, i) { defs[d.id] = d; order[d.id] = i; });
+
+  /** Where a fish sits: a position the person chose, else the Aquarium's own; a fish added from the Hatchery with neither is auto-placed. */
+  function gridOf(def) {
+    return layout.pos[def.id] || (def.hatch ? null : (def.grid || { x: 0, y: 0, w: 4, h: 4 }));
+  }
+
+  function applyGrid(el, def) {
+    var g = gridOf(def);
+
+    if (!g) {
+      var d = def.grid || { w: 4, h: 4 };
+
+      el.classList.add('ll-auto');
+      el.style.removeProperty('--ll-x');
+      el.style.removeProperty('--ll-y');
+      el.style.setProperty('--ll-w', String(d.w));
+      el.style.setProperty('--ll-h', String(d.h));
+
+      return;
+    }
+
+    el.classList.remove('ll-auto');
+    el.style.setProperty('--ll-x', String(g.x + 1));
+    el.style.setProperty('--ll-y', String(g.y + 1));
+    el.style.setProperty('--ll-w', String(g.w));
+    el.style.setProperty('--ll-h', String(g.h));
+  }
 
   function onPage(id) {
     var d = defs[id];
@@ -197,20 +229,12 @@
   }
 
   function buildShell(def) {
-    var g = def.grid || { x: 0, y: 0, w: 4, h: 4 };
     var el = document.createElement('section');
     var uid = 'll-f' + (++seq);
 
-    el.className = 'll-fish ll-t-' + def.type + (def.hatch ? ' ll-auto' : '');
+    el.className = 'll-fish ll-t-' + def.type;
     el.setAttribute('data-ll-id', def.id);
-
-    if (!def.hatch) {
-      el.style.setProperty('--ll-x', String(g.x + 1));
-      el.style.setProperty('--ll-y', String(g.y + 1));
-    }
-
-    el.style.setProperty('--ll-w', String(g.w));
-    el.style.setProperty('--ll-h', String(g.h));
+    applyGrid(el, def);
     el.setAttribute('aria-labelledby', uid + '-t');
     el.innerHTML = '<header class="ll-head"><div><h2 class="ll-name" id="' + uid + '-t">' + esc(def.title) + '</h2>' +
       (def.subtitle ? '<p class="ll-cap">' + esc(def.subtitle) + '</p>' : '') + '</div>' +
@@ -225,6 +249,8 @@
 
     fish[def.id] = f;
     place(el, def);
+
+    if (typeof arranging !== 'undefined' && arranging) { addHandles(f); }
 
     var tbl = el.querySelector('[data-ll-table]');
 
@@ -795,6 +821,291 @@
     ctlEl.addEventListener('submit', function (e) { e.preventDefault(); });
   }
 
+  /* ---------- Arrange: move and resize, snapped to the 12-column grid ---------- */
+
+  var arrBtn = root.querySelector('[data-ll-arrange-btn]');
+  var arrBar = root.querySelector('[data-ll-arrangebar]');
+  var arrStatus = root.querySelector('[data-ll-arrange-status]');
+  var arranging = false;
+  var saveTimer = 0;
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function metrics() {
+    var r = gridEl.getBoundingClientRect();
+    var cs = window.getComputedStyle(gridEl);
+    var gap = parseFloat(cs.columnGap) || 8;
+
+    return { gap: gap, row: parseFloat(cs.gridAutoRows) || 64, col: (r.width - gap * (COLS - 1)) / COLS, left: r.left, top: r.top };
+  }
+
+  /** A fish's rectangle in grid cells: its saved one, or (for an auto-placed fish) measured from the page. */
+  function rectOf(f) {
+    var g = gridOf(f.def);
+
+    if (g) { return { x: g.x, y: g.y, w: g.w, h: g.h }; }
+
+    var m = metrics();
+    var b = f.el.getBoundingClientRect();
+
+    return {
+      x: clamp(Math.round((b.left - m.left) / (m.col + m.gap)), 0, COLS - 1),
+      y: Math.max(0, Math.round((b.top - m.top) / (m.row + m.gap))),
+      w: Math.max(1, Math.round((b.width + m.gap) / (m.col + m.gap))),
+      h: Math.max(1, Math.round((b.height + m.gap) / (m.row + m.gap)))
+    };
+  }
+
+  function hits(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+
+  /**
+   * Make room for the fish that was just moved or resized. It stays where it was put; any fish it overlaps is pushed
+   * down, then every fish slides up into free space, so the page has no overlaps and no gaps above a fish.
+   */
+  function resolve(rects, movedId) {
+    var out = {};
+    var placed = [rects[movedId]];
+
+    out[movedId] = rects[movedId];
+
+    Object.keys(rects).filter(function (id) { return id !== movedId; })
+      .sort(function (a, b) { return rects[a].y - rects[b].y || rects[a].x - rects[b].x; })
+      .forEach(function (id) {
+        var r = { x: rects[id].x, y: rects[id].y, w: rects[id].w, h: rects[id].h };
+        var again = true;
+
+        while (again) {
+          again = placed.some(function (p) {
+            if (hits(r, p)) { r.y = p.y + p.h; return true; }
+
+            return false;
+          });
+        }
+
+        while (r.y > 0 && !placed.some(function (p) { return hits({ x: r.x, y: r.y - 1, w: r.w, h: r.h }, p); })) { r.y -= 1; }
+
+        out[id] = r;
+        placed.push(r);
+      });
+
+    return out;
+  }
+
+  function commit(id, rect) {
+    var all = {};
+
+    if (arrStatus) { arrStatus.removeAttribute('data-sticky'); }
+
+    Object.keys(fish).forEach(function (fid) { all[fid] = fid === id ? rect : rectOf(fish[fid]); });
+    layout.pos = resolve(all, id);
+    Object.keys(layout.pos).forEach(function (fid) { applyGrid(fish[fid].el, fish[fid].def); });
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(function () {
+      persist(false).then(function () {
+        if (arrStatus && !arrStatus.hasAttribute('data-sticky')) { arrStatus.textContent = saveStatus === 'failed' ? T('COM_LATERALLINE_JS_HATCHERY_NOT_SAVED') : saveStatus === 'saved' ? T('COM_LATERALLINE_JS_HATCHERY_SAVED') : ''; }
+      });
+    }, 500);
+  }
+
+  function addHandles(f) {
+    if (f.el.querySelector('.ll-handle')) { return; }
+
+    var mv = document.createElement('button');
+    var rs = document.createElement('button');
+
+    mv.type = rs.type = 'button';
+    mv.className = 'll-handle ll-move';
+    rs.className = 'll-handle ll-size';
+    mv.setAttribute('aria-label', T('COM_LATERALLINE_JS_MOVE', f.def.title));
+    rs.setAttribute('aria-label', T('COM_LATERALLINE_JS_RESIZE', f.def.title));
+    mv.setAttribute('aria-describedby', 'll-arrange-help');
+    rs.setAttribute('aria-describedby', 'll-arrange-help');
+    mv.innerHTML = '<span aria-hidden="true">⠿</span> ' + esc(T('COM_LATERALLINE_JS_MOVE', '').trim());
+    rs.innerHTML = '<span aria-hidden="true">◢</span>';
+    f.el.appendChild(mv);
+    f.el.appendChild(rs);
+
+    [[mv, 'move'], [rs, 'size']].forEach(function (pair) {
+      pair[0].addEventListener('pointerdown', function (e) { drag(f, pair[1], e); });
+      pair[0].addEventListener('keydown', function (e) { nudge(f, pair[1], e); });
+    });
+  }
+
+  function nudge(f, mode, e) {
+    var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+
+    if (!d) { return; }
+
+    e.preventDefault();
+
+    var r = rectOf(f);
+    var min = f.def.min || [1, 1];
+
+    if (mode === 'move') {
+      r.x = clamp(r.x + d[0], 0, COLS - r.w);
+      r.y = Math.max(0, r.y + d[1]);
+    } else {
+      r.w = clamp(r.w + d[0], min[0], COLS - r.x);
+      r.h = Math.max(min[1], r.h + d[1]);
+    }
+
+    commit(f.id, r);
+
+    var now = layout.pos[f.id];
+
+    say(mode === 'move' ? T('COM_LATERALLINE_JS_MOVED', now.x + 1, now.y + 1) : T('COM_LATERALLINE_JS_RESIZED', now.w, now.h));
+  }
+
+  function drag(f, mode, ev) {
+    if (ev.button !== undefined && ev.button !== 0) { return; }
+
+    ev.preventDefault();
+
+    var handle = ev.currentTarget;
+    var m = metrics();
+    var base = rectOf(f);
+    var min = f.def.min || [1, 1];
+    var ghost = document.createElement('div');
+    var target = base;
+    var sx = ev.clientX;
+    var sy = ev.clientY;
+
+    ghost.className = 'll-ghost';
+    ghost.setAttribute('aria-hidden', 'true');
+    gridEl.appendChild(ghost);
+    f.el.classList.add('ll-dragging');
+
+    try { handle.setPointerCapture(ev.pointerId); } catch (x) { /* older browsers: the move events still reach the page */ }
+
+    function show(r) {
+      ghost.style.gridColumn = (r.x + 1) + ' / span ' + r.w;
+      ghost.style.gridRow = (r.y + 1) + ' / span ' + r.h;
+    }
+
+    function onMove(e) {
+      var dx = e.clientX - sx;
+      var dy = e.clientY - sy;
+      var dc = Math.round(dx / (m.col + m.gap));
+      var dr = Math.round(dy / (m.row + m.gap));
+
+      if (mode === 'move') {
+        target = { x: clamp(base.x + dc, 0, COLS - base.w), y: Math.max(0, base.y + dr), w: base.w, h: base.h };
+        f.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      } else {
+        target = { x: base.x, y: base.y, w: clamp(base.w + dc, min[0], COLS - base.x), h: Math.max(min[1], base.h + dr) };
+      }
+
+      show(target);
+    }
+
+    function finish(cancel) {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onCancel);
+      document.removeEventListener('keydown', onKey, true);
+      ghost.parentNode.removeChild(ghost);
+      f.el.style.transform = '';
+      f.el.classList.remove('ll-dragging');
+
+      if (!cancel && (target.x !== base.x || target.y !== base.y || target.w !== base.w || target.h !== base.h)) {
+        commit(f.id, target);
+
+        var now = layout.pos[f.id];
+
+        say(mode === 'move' ? T('COM_LATERALLINE_JS_MOVED', now.x + 1, now.y + 1) : T('COM_LATERALLINE_JS_RESIZED', now.w, now.h));
+      }
+    }
+
+    function onUp() { finish(false); }
+    function onCancel() { finish(true); }
+    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); finish(true); } }
+
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onCancel);
+    document.addEventListener('keydown', onKey, true);
+    show(base);
+  }
+
+  function arrangeRefresh() {
+    if (arranging) { Object.keys(fish).forEach(function (id) { addHandles(fish[id]); }); }
+  }
+
+  /** Reading order follows the picture once arranging is over. */
+  function reorderDom() {
+    Object.keys(fish).map(function (id) { return fish[id]; }).sort(function (a, b) {
+      var ra = rectOf(a);
+      var rb = rectOf(b);
+
+      return ra.y - rb.y || ra.x - rb.x;
+    }).forEach(function (f, i) {
+      f.el.setAttribute('data-ll-rank', String(i));
+      gridEl.appendChild(f.el);
+    });
+  }
+
+  function setArranging(on) {
+    if (on === arranging) { return; }
+
+    if (on && window.matchMedia && window.matchMedia('(max-width: 700px)').matches) { return; }
+
+    arranging = on;
+    root.classList.toggle('ll-arranging', on);
+    arrBar.hidden = !on;
+    arrBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+
+    if (on) {
+      Object.keys(fish).forEach(function (id) { addHandles(fish[id]); });
+      say(T('COM_LATERALLINE_JS_ARRANGE_ON'));
+
+      var first = gridEl.querySelector('.ll-move');
+
+      if (first) { first.focus(); }
+    } else {
+      Array.prototype.forEach.call(gridEl.querySelectorAll('.ll-handle'), function (h) { h.parentNode.removeChild(h); });
+      reorderDom();
+      say(T('COM_LATERALLINE_JS_ARRANGE_OFF'));
+      arrBtn.focus();
+    }
+  }
+
+  function buildArrange() {
+    if (!arrBtn || !arrBar) { return; }
+
+    arrBtn.addEventListener('click', function () { setArranging(!arranging); });
+    arrBar.querySelector('[data-ll-arrange-done]').addEventListener('click', function () { setArranging(false); });
+
+    var def = arrBar.querySelector('[data-ll-arrange-default]');
+
+    if (def) {
+      def.addEventListener('click', function () {
+        var all = {};
+        var body = new URLSearchParams();
+
+        Object.keys(fish).forEach(function (id) { if (!fish[id].def.hatch) { all[id] = rectOf(fish[id]); } });
+        body.append(root.getAttribute('data-ll-token'), '1');
+        body.append('pos', JSON.stringify(all));
+
+        fetch(root.getAttribute('data-ll-save').replace('aquarium.layout', 'aquarium.defaultlayout'), {
+          method: 'POST', credentials: 'same-origin', body: body, headers: { Accept: 'application/json' }
+        }).then(function (r) {
+          if (!r.ok) { throw new Error('http ' + r.status); }
+
+          arrStatus.textContent = T('COM_LATERALLINE_JS_ARRANGE_DEFAULT_SAVED');
+          arrStatus.setAttribute('data-sticky', '1');
+          say(arrStatus.textContent);
+        }).catch(function () {
+          arrStatus.textContent = T('COM_LATERALLINE_JS_ARRANGE_NOT_SAVED');
+          say(arrStatus.textContent);
+        });
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && arranging && !e.defaultPrevented && (!panel || panel.hidden)) { setArranging(false); }
+    });
+  }
+
   /* ---------- Hatchery: add and remove fish (a right-side panel) ---------- */
 
   var panel = root.querySelector('[data-ll-hatchery]');
@@ -826,6 +1137,8 @@
     f.el.parentNode.removeChild(f.el);
     delete fish[id];
 
+    delete layout.pos[id];
+
     if (defs[id].hatch) { layout.add.splice(layout.add.indexOf(id), 1); } else { layout.remove.push(id); }
   }
 
@@ -841,6 +1154,8 @@
     } else {
       layout.add.forEach(function (i) { body.append('add[]', i); });
       layout.remove.forEach(function (i) { body.append('remove[]', i); });
+
+      if (Object.keys(layout.pos).length) { body.append('pos', JSON.stringify(layout.pos)); }
     }
 
     return fetch(root.getAttribute('data-ll-save'), {
@@ -864,7 +1179,7 @@
   }
 
   function changed() {
-    return layout.add.length > 0 || layout.remove.length > 0;
+    return layout.add.length > 0 || layout.remove.length > 0 || Object.keys(layout.pos).length > 0;
   }
 
   function renderHatchery(focusSel) {
@@ -939,7 +1254,9 @@
     panel.querySelector('[data-ll-reset]').addEventListener('click', function () {
       layout.add.slice().forEach(takeOff);
       layout.remove.slice().forEach(putOnPage);
-      layout = { add: [], remove: [] };
+      layout = { add: [], remove: [], pos: {} };
+      Object.keys(fish).forEach(function (id) { applyGrid(fish[id].el, fish[id].def); });
+      arrangeRefresh();
       say(T('COM_LATERALLINE_JS_HATCHERY_RESET_DONE'));
       persist(true).then(reportSave);
       renderHatchery('#ll-hatchery-t');
@@ -1012,6 +1329,7 @@
   buildControls();
   reloadAll();
   buildHatchery();
+  buildArrange();
 
   window.LateralLine = { version: VERSION, fish: fish, reload: reloadAll };
 }());

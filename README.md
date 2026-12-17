@@ -1,4 +1,4 @@
-# Lateral Line 0.2.0
+# Lateral Line 0.3.0
 
 Dashboards for Joomla from CSV and JSON files. By Chaotic Fish Design.
 
@@ -14,7 +14,7 @@ Joomla 5.4.x and 6.x, PHP 8.2 or newer, MySQL or MariaDB. (PostgreSQL is not sup
 
 **All sample data is made up.** No real people, money or vendors.
 
-## What 0.2.0 does
+## What 0.3.0 does
 
 - Upload CSV or JSON files as Streams (up to 10 MB, first 100,000 rows read).
 - Link two Streams on up to three key columns (for example Budget and Actual).
@@ -24,7 +24,8 @@ Joomla 5.4.x and 6.x, PHP 8.2 or newer, MySQL or MariaDB. (PostgreSQL is not sup
 - Access control: Aquarium, fish and Stream each have a view level; the strictest wins.
 - Small-group hiding: a group with fewer rows than the Stream's setting (default 5) is hidden from visitors.
 - **Hatchery** (new in 0.2.0): a button on the Aquarium opens a panel on the right. Anyone who can see the Aquarium can add fish from the admin's list and remove fish. Signed-in people have their changes saved to their account; guests keep them only until they leave the page. "Back to the original layout" undoes everything.
-- **Campaign Summary** (new): a text fish that shows text from a JSON file (see below).
+- **Arrange** (new in 0.3.0): move and resize fish; they snap to the 12-column page and never overlap (see below).
+- **Campaign Summary**: a text fish that shows text from a JSON file (see below).
 - Light, dark and automatic theme; keyboard and screen reader support; a table view for every chart.
 
 Aquariums are laid out by writing JSON (an editor with examples is on the Aquarium screen). The drag-and-drop layout builder is not built yet.
@@ -54,6 +55,17 @@ The admin decides what people can add by listing fish under `"hatchery"` in the 
 ### Campaign Summary (text from a file)
 
 A `text` fish shows plain text from a Stream: a JSON file such as `{"rows":[{"heading":"...","body":"...","updated":"2026-12-01"}]}` (or a CSV with the same columns). Blank lines in `body` start a new paragraph. The text is shown as plain text; HTML in it is not run. To change what it says, open the Stream and upload a new file with the same columns (or replace the file on the server). The sample is `campaign_summary.json`.
+
+## Arrange (move and resize)
+
+The **Arrange** button sits next to the Hatchery button (same rule: it shows when the Aquarium JSON has a `"hatchery"` key; an empty list is enough). It is hidden on phone widths (under 700 px).
+
+- Each fish gets a **Move** pill (top left) and a **resize** handle (bottom right). Drag with a mouse or finger, or focus a handle and use the arrow keys: one grid cell per press, announced to screen readers.
+- Everything snaps to the 12-column grid. A dashed outline shows where it will land.
+- Fish never overlap: the fish you moved stays put, fish in its way are pushed down, then everything slides up into free space.
+- Fish can't be made smaller than their type allows (number tile 2 x 2, charts and tables 3 x 3, text 3 x 2).
+- Signed-in people have their arrangement saved to their account per Aquarium. Guests keep it until they leave the page. "Back to the original layout" in the Hatchery undoes it.
+- People who can edit Lateral Line (`core.edit`) also see **Save as the default for everyone**. It rewrites the sizes and places of the Aquarium's own fish in its JSON. It does not touch Hatchery fish or other people's saved arrangements, so people who arranged before keep their own.
 
 ## Team and Management access
 
@@ -134,6 +146,10 @@ On a clean Joomla 5.4 and a clean Joomla 6:
 - [ ] Hatchery as a Team user: Budget is not listed; add Line Chart, remove a fish, reload (kept); "Back to the original layout" restores it.
 - [ ] Hatchery as a Manager: Budget is listed and draws with numbers.
 - [ ] Campaign Summary: replace the sample file in Streams with one with different text; the fish shows the new text.
+- [ ] Arrange: drag a fish and resize another with the mouse; they snap and nothing overlaps. Try the same with the keyboard (Tab to a Move pill, arrow keys).
+- [ ] Arrange as a signed-in user: reload, the arrangement is kept; "Back to the original layout" restores it. As a guest it is not kept.
+- [ ] Arrange as an editor: "Save as the default for everyone", then open the Aquarium as a guest: new layout.
+- [ ] Admin: open an Aquarium (or Stream), press Close and Save & Close: you return to the list with no 404.
 - [ ] Update over 0.1.0: the sample Aquariums gain the Hatchery button; your own Aquariums do not.
 - [ ] Keyboard only: reach every control; screen reader announces "Filters applied" and the page range.
 - [ ] Uninstall: tables and menu entry gone; data folder left behind.
@@ -144,7 +160,7 @@ Install the new package over the old one. The new table is added, the sample tex
 
 ## Not built yet
 
-Moving and resizing fish, drag-and-drop layout building, choosing your own Stream and fields for a new fish, Image, Scatter and Gauge fish, Currents (click one fish to filter others), saved filter sets, caching for very large files, XLSX, PostgreSQL, languages other than English, and the update server (done in its own chat).
+Drag-and-drop layout *building* in the admin, choosing your own Stream and fields for a new fish, Image, Scatter and Gauge fish, Currents (click one fish to filter others), saved filter sets, caching for very large files, XLSX, PostgreSQL, languages other than English, and the update server (done in its own chat).
 
 ## Guesses (please confirm)
 
@@ -156,15 +172,24 @@ Moving and resizing fish, drag-and-drop layout building, choosing your own Strea
 - The Hatchery panel is open to everyone who can see the Aquarium (your instruction), enabled per Aquarium by a `"hatchery"` list.
 - Guests can use the panel but their changes are not kept.
 - Budget, HR, Coverage Gaps and Schedule are labels for ordinary charts; what they should really show is unknown.
+- Collision rule when you move a fish: yours stays, others are pushed down, then everything slides up. Easy to change if the client wants fish to stay where they are put.
+- Arrange is hidden under 700 px, and is on only for Aquariums with a `"hatchery"` key.
+- "Save as the default" changes only the Aquarium's own fish, not other people's saved arrangements.
 - A ninth series in a stacked chart folds into "Other" (the palette has eight validated colours).
 
 ## Tests that ship in the source zip
 
 - `tests/unit_test.php`: the data layer against independent Python numbers (74 checks).
+- `tests/arrange_test.py`: keyboard and mouse move and resize, snapping, no overlaps, saving, reset, phone width, tampered positions, editor default, axe while arranging.
 - `tests/hatchery_test.py`: guest, Team and Manager adds and removes, saving, tampering, phone width, axe with the panel open.
 - `tests/browser_test.py`, `tests/admin_test.py`, `tests/axe_test.py`: Playwright and axe on a test site; `tests/setup_access.py` creates the Team and Management groups and test users.
 
 ## Changelog
+
+### 0.3.0
+- Arrange: move and resize fish with mouse, touch or keyboard; snap to the grid; no overlaps; saved per signed-in person; editors can save it as the default for everyone.
+- Fixed: Close and Save & Close on an Aquarium in the admin gave "404 View not found ... aquaria". Streams got the same protection.
+- No database change.
 
 ### 0.2.0
 - Hatchery: right-side panel to add and remove fish, open to everyone who can see an Aquarium; saved per signed-in person (`#__lateralline_layouts`), kept for the page visit for guests; "Back to the original layout".

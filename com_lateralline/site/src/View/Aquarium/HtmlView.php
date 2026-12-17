@@ -106,6 +106,19 @@ class HtmlView extends BaseHtmlView
         Text::script('COM_LATERALLINE_JS_HATCHERY_ADD_ONE');
         Text::script('COM_LATERALLINE_JS_TEXT_UPDATED');
 
+        Text::script('COM_LATERALLINE_JS_ARRANGE');
+        Text::script('COM_LATERALLINE_JS_ARRANGE_HELP');
+        Text::script('COM_LATERALLINE_JS_ARRANGE_DONE');
+        Text::script('COM_LATERALLINE_JS_ARRANGE_DEFAULT');
+        Text::script('COM_LATERALLINE_JS_ARRANGE_DEFAULT_SAVED');
+        Text::script('COM_LATERALLINE_JS_ARRANGE_NOT_SAVED');
+        Text::script('COM_LATERALLINE_JS_MOVE');
+        Text::script('COM_LATERALLINE_JS_RESIZE');
+        Text::script('COM_LATERALLINE_JS_MOVED');
+        Text::script('COM_LATERALLINE_JS_RESIZED');
+        Text::script('COM_LATERALLINE_JS_ARRANGE_ON');
+        Text::script('COM_LATERALLINE_JS_ARRANGE_OFF');
+
         $wa = $this->getDocument()->getWebAssetManager();
         $wa->useStyle('com_lateralline.css')->useScript('com_lateralline.app');
 

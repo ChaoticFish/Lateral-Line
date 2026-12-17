@@ -17,4 +17,9 @@ use Joomla\CMS\MVC\Controller\FormController;
 class AquariumController extends FormController
 {
     protected $text_prefix = 'COM_LATERALLINE';
+
+    /** Joomla would guess the plural of "aquarium" as "aquaria"; the list screen is "aquariums". */
+    protected $view_list = 'aquariums';
+
+    protected $view_item = 'aquarium';
 }

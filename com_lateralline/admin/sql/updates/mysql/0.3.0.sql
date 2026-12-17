@@ -1,0 +1,1 @@
+-- 0.3.0 changes no tables: saved layouts hold their new positions in the existing layout column.

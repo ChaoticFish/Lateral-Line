@@ -87,16 +87,87 @@ class AquariumController extends BaseController
 
         if ($this->input->getInt('reset', 0) === 1) {
             $item->layouts->forget((int) $item->row->id, (int) $user->id);
-            $this->reply(200, ['saved' => true, 'layout' => ['add' => [], 'remove' => []]]);
+            $this->reply(200, ['saved' => true, 'layout' => ['add' => [], 'remove' => [], 'pos' => []]]);
         }
 
         $layout = $item->dashboard->cleanLayout($item->full, [
             'add'    => $this->input->get('add', [], 'array'),
             'remove' => $this->input->get('remove', [], 'array'),
+            'pos'    => $this->input->getString('pos', ''),
         ]);
 
         $item->layouts->save((int) $item->row->id, (int) $user->id, $layout);
         $this->reply(200, ['saved' => true, 'layout' => $layout]);
+    }
+
+    /**
+     * The defaultlayout task: an editor makes the positions they chose the default for everyone.
+     * Only the Aquarium's own fish are changed (their "grid"); the whole Aquarium is checked again before it is saved.
+     */
+    public function defaultlayout(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        header('X-Content-Type-Options: nosniff');
+
+        if ($this->input->getMethod() !== 'POST') {
+            $this->reply(405, ['error' => 'Method not allowed.']);
+        }
+
+        if (!Session::checkToken('post')) {
+            $this->reply(403, ['error' => 'Your session has expired. Reload the page.']);
+        }
+
+        $user = $this->app->getIdentity();
+
+        if ($user->guest || !$user->authorise('core.edit', 'com_lateralline')) {
+            $this->reply(403, ['error' => 'Not allowed.']);
+        }
+
+        $id = $this->input->getInt('id');
+        $db = \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        $q  = $db->getQuery(true)->select(['id', 'spec'])->from($db->quoteName('#__lateralline_aquariums'))
+            ->where($db->quoteName('id') . ' = :id')->bind(':id', $id, \Joomla\Database\ParameterType::INTEGER);
+        $row  = $db->setQuery($q)->loadObject();
+        $spec = $row ? json_decode((string) $row->spec, true) : null;
+
+        if (!is_array($spec)) {
+            $this->reply(404, ['error' => 'Not found.']);
+        }
+
+        $types = [];
+
+        foreach ((array) ($spec['fish'] ?? []) as $f) {
+            $types[$f['id']] = $f['type'];
+        }
+
+        $pos = \ChaoticFishDesign\Component\LateralLine\Administrator\Service\Dashboard::cleanPositions(json_decode($this->input->getString('pos', ''), true, 6), $types);
+
+        if (!$pos) {
+            $this->reply(400, ['error' => 'Nothing to save.']);
+        }
+
+        foreach ($spec['fish'] as $i => $f) {
+            if (isset($pos[$f['id']])) {
+                $spec['fish'][$i]['grid'] = $pos[$f['id']];
+            }
+        }
+
+        $streams = new \ChaoticFishDesign\Component\LateralLine\Administrator\Service\Streams($db);
+        $errors  = \ChaoticFishDesign\Component\LateralLine\Administrator\Data\Spec::check($spec, $streams->aliases());
+
+        if ($errors) {
+            $this->reply(400, ['error' => 'The new layout is not valid.']);
+        }
+
+        $upd = (object) [
+            'id'          => $id,
+            'spec'        => json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'modified'    => \Joomla\CMS\Factory::getDate()->toSql(),
+            'modified_by' => (int) $user->id,
+        ];
+        $db->updateObject('#__lateralline_aquariums', $upd, 'id');
+        $this->reply(200, ['saved' => true, 'fish' => count($pos)]);
     }
 
     private function reply(int $code, array $body): never

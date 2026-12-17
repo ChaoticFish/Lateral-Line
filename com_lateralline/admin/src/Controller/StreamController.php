@@ -18,6 +18,10 @@ class StreamController extends FormController
 {
     protected $text_prefix = 'COM_LATERALLINE';
 
+    protected $view_list = 'streams';
+
+    protected $view_item = 'stream';
+
     /** The toolbar has two Add buttons: one for a file, one for a link between two Streams. */
     public function add()
     {

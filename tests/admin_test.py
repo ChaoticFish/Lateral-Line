@@ -85,10 +85,18 @@ with sync_playwright() as p:
     pg.goto(A + '&view=aquariums'); pg.click('a:has-text("Workforce overview (sample)")'); pg.wait_for_load_state('networkidle')
     check('aquarium edit shows streams help', 'hr_people' in body() and 'Access level numbers' in body())
     pg.screenshot(path=shots + '/a_aquarium_edit.png', full_page=True)
+    # Close must go back to the list (Joomla once guessed "aquaria" for the list view)
+    pg.click('#toolbar-cancel button'); pg.wait_for_load_state('networkidle')
+    check('Close on an Aquarium returns to the list', 'view=aquariums' in pg.url and 'View not found' not in body() and 'Workforce overview (sample)' in body(), (pg.url, body()[:150]))
+    pg.click('a:has-text("Workforce overview (sample)")'); pg.wait_for_load_state('networkidle')
+    pg.click('#toolbar-save button'); pg.wait_for_load_state('networkidle')
+    check('Save & Close on an Aquarium returns to the list', 'view=aquariums' in pg.url and 'View not found' not in body(), (pg.url, body()[:150]))
+    pg.click('a:has-text("Workforce overview (sample)")'); pg.wait_for_load_state('networkidle')
     pg.fill('#jform_spec', '{"title":"x","fish":[{"id":"a","type":"bar","stream":"nope"}]}')
     pg.click('#toolbar-apply button'); pg.wait_for_load_state('networkidle')
     check('bad spec refused with reasons', 'layout has problems' in (notices() + body()).lower() or 'stream' in notices().lower(), notices())
     pg.goto(A + '&task=aquarium.cancel')
+    check('cancel by address also lands on the list', 'View not found' not in body(), body()[:120])
 
     # duplicate
     pg.goto(A + '&view=aquariums')

@@ -27,10 +27,10 @@ final class Layouts
         $this->db = $db;
     }
 
-    /** @return array{add: list<string>, remove: list<string>} */
+    /** @return array{add: list<string>, remove: list<string>, pos: array} */
     public function load(int $aquarium, int $user): array
     {
-        $empty = ['add' => [], 'remove' => []];
+        $empty = ['add' => [], 'remove' => [], 'pos' => []];
 
         if ($user < 1) {
             return $empty;
@@ -42,7 +42,7 @@ final class Layouts
             ->bind(':a', $aquarium, ParameterType::INTEGER)->bind(':u', $user, ParameterType::INTEGER);
         $raw = json_decode((string) $this->db->setQuery($q)->loadResult(), true);
 
-        return is_array($raw) ? ['add' => array_values((array) ($raw['add'] ?? [])), 'remove' => array_values((array) ($raw['remove'] ?? []))] : $empty;
+        return is_array($raw) ? ['add' => array_values((array) ($raw['add'] ?? [])), 'remove' => array_values((array) ($raw['remove'] ?? [])), 'pos' => (array) ($raw['pos'] ?? [])] : $empty;
     }
 
     /** Save (or, when nothing differs from the original, forget) a layout. */
@@ -54,7 +54,7 @@ final class Layouts
 
         $this->forget($aquarium, $user);
 
-        if (!$layout['add'] && !$layout['remove']) {
+        if (!$layout['add'] && !$layout['remove'] && !$layout['pos']) {
             return;
         }
 

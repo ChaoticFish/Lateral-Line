@@ -8,6 +8,7 @@
 
 \defined('_JEXEC') or die;
 
+use ChaoticFishDesign\Component\LateralLine\Administrator\Data\Spec;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Router\Route;
@@ -25,6 +26,9 @@ $client = [
     'fish'     => [],
     'layout'   => $this->layout,
     'hatchery' => !empty($spec['hatchery']),
+    // the layout tools (Arrange, Hatchery panel) are on for an Aquarium whose JSON has a "hatchery" list, even an empty one
+    'tools'    => array_key_exists('hatchery', $spec),
+    'editor'   => !Factory::getApplication()->getIdentity()->guest && Factory::getApplication()->getIdentity()->authorise('core.edit', 'com_lateralline'),
 ];
 
 foreach ((array) ($spec['controls'] ?? []) as $c) {
@@ -55,6 +59,7 @@ foreach ((array) ($spec['pool'] ?? $spec['fish'] ?? []) as $f) {
         'sortable' => $f['type'] === 'table' && isset($q['select']),
         'searchable' => $f['type'] === 'table' && isset($q['select']),
         'hatch'    => $hatch,
+        'min'      => Spec::MIN_SIZE[$f['type']] ?? [1, 1],
         'label'    => (string) ($f['label'] ?? $f['title'] ?? ''),
         'group'    => (string) ($f['group'] ?? ''),
         'about'    => (string) ($f['description'] ?? ''),
@@ -76,7 +81,8 @@ $hasControls = !empty($client['controls']);
             <?php endif; ?>
         </div>
         <div class="ll-tools">
-            <?php if ($client['hatchery']) : ?>
+            <?php if ($client['tools']) : ?>
+                <button type="button" class="ll-btn ll-arrange-btn" data-ll-arrange-btn aria-pressed="false"><?php echo Text::_('COM_LATERALLINE_JS_ARRANGE'); ?></button>
                 <button type="button" class="ll-btn" data-ll-hatchery-btn aria-expanded="false" aria-controls="ll-hatchery"><?php echo Text::_('COM_LATERALLINE_JS_HATCHERY'); ?></button>
             <?php endif; ?>
             <button type="button" class="ll-btn" data-ll-theme-btn></button>
@@ -91,9 +97,22 @@ $hasControls = !empty($client['controls']);
 
     <noscript><p class="ll-msg"><?php echo $this->escape(Text::_('JGLOBAL_WARNJAVASCRIPT')); ?></p></noscript>
 
+    <?php if ($client['tools']) : ?>
+        <div class="ll-arrangebar" data-ll-arrangebar hidden>
+            <p class="ll-note" id="ll-arrange-help"><?php echo Text::_('COM_LATERALLINE_JS_ARRANGE_HELP'); ?></p>
+            <p class="ll-arrange-actions">
+                <button type="button" class="ll-btn ll-btn-s" data-ll-arrange-done><?php echo Text::_('COM_LATERALLINE_JS_ARRANGE_DONE'); ?></button>
+                <?php if ($client['editor']) : ?>
+                    <button type="button" class="ll-btn ll-btn-s" data-ll-arrange-default><?php echo Text::_('COM_LATERALLINE_JS_ARRANGE_DEFAULT'); ?></button>
+                <?php endif; ?>
+                <span class="ll-note" data-ll-arrange-status></span>
+            </p>
+        </div>
+    <?php endif; ?>
+
     <div class="ll-grid" data-ll-grid></div>
 
-    <?php if ($client['hatchery']) : ?>
+    <?php if ($client['tools']) : ?>
         <aside class="ll-hatchery" id="ll-hatchery" role="region" aria-labelledby="ll-hatchery-t" data-ll-hatchery hidden></aside>
     <?php endif; ?>
 
