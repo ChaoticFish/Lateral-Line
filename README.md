@@ -1,4 +1,4 @@
-# Lateral Line 0.1.0
+# Lateral Line 0.2.0
 
 Dashboards for Joomla from CSV and JSON files. By Chaotic Fish Design.
 
@@ -9,12 +9,12 @@ Joomla 5.4.x and 6.x, PHP 8.2 or newer, MySQL or MariaDB. (PostgreSQL is not sup
 | Aquarium | one dashboard (a page of fish) |
 | Fish | one chart, number tile or table |
 | Stream | a data source: an uploaded CSV or JSON file, or two Streams linked together |
-| Hatchery | the future right-side popup for adding and removing fish (Stage 2, not built) |
+| Hatchery | the right-side popup where people add and remove fish |
 | Currents | the future links between fish (Stage 3, not built) |
 
 **All sample data is made up.** No real people, money or vendors.
 
-## What 0.1.0 does
+## What 0.2.0 does
 
 - Upload CSV or JSON files as Streams (up to 10 MB, first 100,000 rows read).
 - Link two Streams on up to three key columns (for example Budget and Actual).
@@ -23,9 +23,11 @@ Joomla 5.4.x and 6.x, PHP 8.2 or newer, MySQL or MariaDB. (PostgreSQL is not sup
 - Filter drop-downs and a search box on top of the page, applied to every fish.
 - Access control: Aquarium, fish and Stream each have a view level; the strictest wins.
 - Small-group hiding: a group with fewer rows than the Stream's setting (default 5) is hidden from visitors.
+- **Hatchery** (new in 0.2.0): a button on the Aquarium opens a panel on the right. Anyone who can see the Aquarium can add fish from the admin's list and remove fish. Signed-in people have their changes saved to their account; guests keep them only until they leave the page. "Back to the original layout" undoes everything.
+- **Campaign Summary** (new): a text fish that shows text from a JSON file (see below).
 - Light, dark and automatic theme; keyboard and screen reader support; a table view for every chart.
 
-Aquariums are laid out by writing JSON (an editor with examples is on the Aquarium screen). The drag-and-drop builder and the Hatchery come in Stage 2.
+Aquariums are laid out by writing JSON (an editor with examples is on the Aquarium screen). The drag-and-drop layout builder is not built yet.
 
 ## Install
 
@@ -35,6 +37,23 @@ Aquariums are laid out by writing JSON (an editor with examples is on the Aquari
 4. Make a menu item of type Lateral Line, Aquarium, or open `index.php?option=com_lateralline&view=aquarium&id=1`.
 
 Uninstalling removes the component and its two database tables. It leaves the data folder in place so that nothing is lost by accident; delete it yourself if you want it gone.
+
+## The Hatchery
+
+The admin decides what people can add by listing fish under `"hatchery"` in the Aquarium JSON (the examples panel has a starter). **No `"hatchery"` list means no Hatchery button.**
+
+- Each Hatchery fish is a normal fish (`type`, `title`, `stream`, `query`, `grid`) plus an optional `label`, `group` (the heading it is listed under) and `description`. Its `grid` needs only `w` and `h`; the page places it in the first free spot.
+- A person only sees Hatchery fish they may read: the fish's own `"access"` and the level of every Stream it reads still apply. A Team member never sees Management-only fish in the list, and the server will not hand over their data if asked for it by name.
+- Removing a fish takes it off that person's page only; it is listed again under "Put back".
+- Saved changes are kept per person, per Aquarium, in `#__lateralline_layouts`. They hold only ids, never queries. Deleting the Aquarium deletes them.
+- Added fish go in the order they were added after the Aquarium's own fish. Moving and resizing is not built yet.
+- The panel is not a blocking window: it slides over the right edge, Esc closes it, and focus goes back to the button. On a phone it takes the full width.
+
+**Ready-made fish (made-up, all guesses):** the sample Hatchery lists Bar Chart, Pie Chart, Line Chart, Area Chart, Campaign Summary, HR, Coverage Gaps, Schedule and (for Management) Budget. Apart from Campaign Summary they are ordinary charts or tables on the sample data, named after the fields you listed. Their meaning is not known yet; they are labels to be redefined once the client's real fields are known.
+
+### Campaign Summary (text from a file)
+
+A `text` fish shows plain text from a Stream: a JSON file such as `{"rows":[{"heading":"...","body":"...","updated":"2026-12-01"}]}` (or a CSV with the same columns). Blank lines in `body` start a new paragraph. The text is shown as plain text; HTML in it is not run. To change what it says, open the Stream and upload a new file with the same columns (or replace the file on the server). The sample is `campaign_summary.json`.
 
 ## Team and Management access
 
@@ -80,7 +99,7 @@ Default `lateralline-data/` at the site root, changed in Options. Files get rand
 }
 ```
 
-- `type`: `kpi`, `bar`, `line`, `pie`, `table`. Options: `stack`, `area`, `donut`, `kpi{value,target}`, `pageSize` (default 25, max 100).
+- `type`: `kpi`, `bar`, `line`, `pie`, `table`, `text`. Options: `stack`, `area`, `donut`, `kpi{value,target}`, `pageSize` (default 25, max 100).
 - Filters: `= != > >= < <= in contains`. Aggregates: `sum count avg min max`. Group buckets: `date:day|month|quarter|year|fy`.
 - `seriesBy` needs one plain measure; at most 8 series, the rest fold into "Other". `top: N` folds the rest into "Other".
 - Calculated measures: `{"calc":["div","actual","budget"],"as":"used","format":"percent"}` (add, sub, mul, div).
@@ -111,12 +130,21 @@ On a clean Joomla 5.4 and a clean Joomla 6:
 - [ ] Management detail: Next/Previous, click a column heading to sort, type in Find, pick a Department; totals change; focus stays on the control you used.
 - [ ] Table view button works on each chart; Theme button cycles automatic, light, dark.
 - [ ] Phone width (about 390 px): one column, no sideways scroll.
+- [ ] Hatchery: open it as a guest, add Bar Chart and Campaign Summary, remove a fish, press Esc (focus returns to the button), reload (changes gone, because guests are not saved).
+- [ ] Hatchery as a Team user: Budget is not listed; add Line Chart, remove a fish, reload (kept); "Back to the original layout" restores it.
+- [ ] Hatchery as a Manager: Budget is listed and draws with numbers.
+- [ ] Campaign Summary: replace the sample file in Streams with one with different text; the fish shows the new text.
+- [ ] Update over 0.1.0: the sample Aquariums gain the Hatchery button; your own Aquariums do not.
 - [ ] Keyboard only: reach every control; screen reader announces "Filters applied" and the page range.
 - [ ] Uninstall: tables and menu entry gone; data folder left behind.
 
+## Updating from 0.1.0
+
+Install the new package over the old one. The new table is added, the sample text Stream is added if the 0.1.0 samples are there, and the three sample Aquariums get a Hatchery **only if they have none**. Aquariums you made or edited are not touched: add a `"hatchery"` list to them to turn the panel on.
+
 ## Not built yet
 
-Hatchery popup and add/remove fish by users, drag-and-drop layout, Currents (click one fish to filter others), saved filter sets, caching for very large files, XLSX, PostgreSQL, languages other than English, the update server (done in its own chat), Campaign Summary, Coverage Gaps, Schedule and Image fish.
+Moving and resizing fish, drag-and-drop layout building, choosing your own Stream and fields for a new fish, Image, Scatter and Gauge fish, Currents (click one fish to filter others), saved filter sets, caching for very large files, XLSX, PostgreSQL, languages other than English, and the update server (done in its own chat).
 
 ## Guesses (please confirm)
 
@@ -125,13 +153,25 @@ Hatchery popup and add/remove fish by users, drag-and-drop layout, Currents (cli
 - Donut/pie works best with at most about 5 slices plus Other (the wrap colours are not validated beyond 8 categorical slots).
 - A linked Stream keeps the first Stream's rows by default.
 - Sample levels 1/2/3 stand in for the client's Team and Management levels.
+- The Hatchery panel is open to everyone who can see the Aquarium (your instruction), enabled per Aquarium by a `"hatchery"` list.
+- Guests can use the panel but their changes are not kept.
+- Budget, HR, Coverage Gaps and Schedule are labels for ordinary charts; what they should really show is unknown.
+- A ninth series in a stacked chart folds into "Other" (the palette has eight validated colours).
 
 ## Tests that ship in the source zip
 
-- `tests/unit_test.php`: the data layer against independent Python numbers (68 checks).
+- `tests/unit_test.php`: the data layer against independent Python numbers (74 checks).
+- `tests/hatchery_test.py`: guest, Team and Manager adds and removes, saving, tampering, phone width, axe with the panel open.
 - `tests/browser_test.py`, `tests/admin_test.py`, `tests/axe_test.py`: Playwright and axe on a test site; `tests/setup_access.py` creates the Team and Management groups and test users.
 
 ## Changelog
+
+### 0.2.0
+- Hatchery: right-side panel to add and remove fish, open to everyone who can see an Aquarium; saved per signed-in person (`#__lateralline_layouts`), kept for the page visit for guests; "Back to the original layout".
+- New `"hatchery"` list in the Aquarium JSON (checked when saved); fish type `text` (Campaign Summary) reading text from a Stream.
+- Sample Hatchery with Bar, Pie, Line, Area, Campaign Summary, HR, Coverage Gaps, Schedule and Budget (all made-up designs); sample Campaign Summary file.
+- Update from 0.1.0 adds the new table and sample text, and the sample Hatchery to untouched sample Aquariums.
+- Fixed: a ninth series in a stacked chart reused the first colour; it now folds into "Other". Long one-word axis labels slant instead of breaking mid-word.
 
 ### 0.1.0
 - First working component: Streams (CSV, JSON, linked), Aquariums (JSON layout), site view with number tiles, bar, line, pie/donut and server-paged tables, filters, access levels, small-group hiding, folder check, sample data.

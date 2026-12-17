@@ -9,6 +9,7 @@
 namespace ChaoticFishDesign\Component\LateralLine\Site\Controller;
 
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Session\Session;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -51,6 +52,51 @@ class AquariumController extends BaseController
         ]);
 
         $this->reply(200, $out);
+    }
+
+    /**
+     * The layout task: save (or reset) the signed-in visitor's own changes to this Aquarium.
+     * POST only, needs the form token. Only Hatchery ids and fish ids that exist and that this visitor may read are kept.
+     */
+    public function layout(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        header('X-Content-Type-Options: nosniff');
+
+        if ($this->input->getMethod() !== 'POST') {
+            $this->reply(405, ['error' => 'Method not allowed.']);
+        }
+
+        if (!Session::checkToken('post')) {
+            $this->reply(403, ['error' => 'Your session has expired. Reload the page.']);
+        }
+
+        $user = $this->app->getIdentity();
+
+        if ($user->guest) {
+            $this->reply(403, ['error' => 'Sign in to keep your changes.']);
+        }
+
+        try {
+            $item = $this->getModel('Aquarium')->getItem($this->input->getInt('id'));
+        } catch (\Exception $e) {
+            $code = in_array($e->getCode(), [403, 404], true) ? $e->getCode() : 400;
+            $this->reply($code, ['error' => $code === 403 ? 'Not allowed.' : 'Not found.']);
+        }
+
+        if ($this->input->getInt('reset', 0) === 1) {
+            $item->layouts->forget((int) $item->row->id, (int) $user->id);
+            $this->reply(200, ['saved' => true, 'layout' => ['add' => [], 'remove' => []]]);
+        }
+
+        $layout = $item->dashboard->cleanLayout($item->full, [
+            'add'    => $this->input->get('add', [], 'array'),
+            'remove' => $this->input->get('remove', [], 'array'),
+        ]);
+
+        $item->layouts->save((int) $item->row->id, (int) $user->id, $layout);
+        $this->reply(200, ['saved' => true, 'layout' => $layout]);
     }
 
     private function reply(int $code, array $body): never

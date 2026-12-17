@@ -252,6 +252,17 @@ t('spec: unknown stream, grid overflow and bad kpi names are found', count(Spec:
 t('spec: not JSON is reported, not thrown', Spec::parse('{nope', ['s'])[0] === null);
 t('spec: duplicate ids found', count(Spec::check(['fish' => [$good['fish'][0], $good['fish'][0]]], ['s'])) >= 1);
 t('spec: fish too small for its type', count(Spec::check(['fish' => [array_replace_recursive($good['fish'][0], ['type' => 'bar', 'grid' => ['w' => 2, 'h' => 2]])]], ['s'])) >= 1);
+$h = ['id' => 'h1', 'type' => 'bar', 'title' => 'Bar Chart', 'stream' => 's', 'grid' => ['w' => 6, 'h' => 5], 'query' => ['groupBy' => 'a', 'measures' => [['agg' => 'count', 'as' => 'n']]]];
+t('spec: a Hatchery fish needs no x or y', Spec::check($good + ['hatchery' => [$h]], ['s']) === [], json_encode(Spec::check($good + ['hatchery' => [$h]], ['s'])));
+$h2 = $h; $h2['id'] = $good['fish'][0]['id'];
+t('spec: a Hatchery id may not repeat an Aquarium fish id', count(Spec::check($good + ['hatchery' => [$h2]], ['s'])) >= 1);
+t('spec: hatchery must be a list', count(Spec::check($good + ['hatchery' => 'x'], ['s'])) >= 1);
+$h3 = $h; $h3['stream'] = 'zzz';
+t('spec: a Hatchery fish must use a Stream that exists', count(Spec::check($good + ['hatchery' => [$h3]], ['s'])) >= 1);
+$tx = ['id' => 'tx', 'type' => 'text', 'title' => 'Campaign Summary', 'stream' => 's', 'grid' => ['x' => 0, 'y' => 0, 'w' => 6, 'h' => 4], 'query' => ['select' => ['heading', 'body']]];
+t('spec: a text fish with select is fine', Spec::check(['fish' => [$tx]], ['s']) === [], json_encode(Spec::check(['fish' => [$tx]], ['s'])));
+$tx['query'] = ['measures' => [['agg' => 'count', 'as' => 'n']]];
+t('spec: a text fish needs select', count(Spec::check(['fish' => [$tx]], ['s'])) >= 1);
 
 /* ---------- size: 50,000 rows ---------- */
 

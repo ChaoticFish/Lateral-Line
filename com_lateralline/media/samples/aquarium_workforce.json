@@ -1,261 +1,508 @@
 {
-  "title": "Workforce overview",
-  "subtitle": "Made-up sample data. Groups under 5 people are hidden.",
-  "controls": [
-    {
-      "id": "dept",
-      "type": "select",
-      "label": "Department",
-      "column": "department"
+ "title": "Workforce overview",
+ "subtitle": "Made-up sample data. Groups under 5 people are hidden.",
+ "controls": [
+  {
+   "id": "dept",
+   "type": "select",
+   "label": "Department",
+   "column": "department"
+  },
+  {
+   "id": "loc",
+   "type": "select",
+   "label": "Location",
+   "column": "location"
+  }
+ ],
+ "fish": [
+  {
+   "id": "headcount",
+   "type": "kpi",
+   "title": "Headcount",
+   "subtitle": "Active people",
+   "stream": "hr_people",
+   "grid": {
+    "x": 0,
+    "y": 0,
+    "w": 3,
+    "h": 2
+   },
+   "kpi": {
+    "value": "n"
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hires25",
+   "type": "kpi",
+   "title": "Hired in 2025",
+   "subtitle": "All hires dated 2025",
+   "stream": "hr_people",
+   "grid": {
+    "x": 3,
+    "y": 0,
+    "w": 3,
+    "h": 2
+   },
+   "kpi": {
+    "value": "n"
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "hire_date",
+      "op": ">=",
+      "value": "2025-01-01"
+     },
+     {
+      "field": "hire_date",
+      "op": "<=",
+      "value": "2025-12-31"
+     }
+    ],
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "Hires",
+      "format": "number"
+     }
+    ]
+   }
+  },
+  {
+   "id": "left25",
+   "type": "kpi",
+   "title": "Departures in 2025",
+   "subtitle": "People with a 2025 end date",
+   "stream": "hr_people",
+   "grid": {
+    "x": 6,
+    "y": 0,
+    "w": 3,
+    "h": 2
+   },
+   "kpi": {
+    "value": "n"
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "term_date",
+      "op": ">=",
+      "value": "2025-01-01"
+     },
+     {
+      "field": "term_date",
+      "op": "<=",
+      "value": "2025-12-31"
+     }
+    ],
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "Departures",
+      "format": "number"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ft",
+   "type": "kpi",
+   "title": "Full-time share",
+   "subtitle": "Active people",
+   "stream": "hr_people",
+   "grid": {
+    "x": 9,
+    "y": 0,
+    "w": 3,
+    "h": 2
+   },
+   "kpi": {
+    "value": "n"
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     },
+     {
+      "field": "employment_type",
+      "op": "=",
+      "value": "Full-time"
+     }
+    ],
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "Full-time",
+      "format": "number"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bydept",
+   "type": "bar",
+   "title": "People by department",
+   "subtitle": "Active",
+   "stream": "hr_people",
+   "grid": {
+    "x": 0,
+    "y": 2,
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "department",
+    "groupLabel": "Department",
+    "sort": {
+     "by": "n",
+     "dir": "desc"
     },
-    {
-      "id": "loc",
-      "type": "select",
-      "label": "Location",
-      "column": "location"
-    }
-  ],
-  "fish": [
-    {
-      "id": "headcount",
-      "type": "kpi",
-      "title": "Headcount",
-      "subtitle": "Active people",
-      "stream": "hr_people",
-      "grid": {
-        "x": 0,
-        "y": 0,
-        "w": 3,
-        "h": 2
-      },
-      "kpi": {
-        "value": "n"
-      },
-      "query": {
-        "filters": [
-          {
-            "field": "status",
-            "op": "=",
-            "value": "Active"
-          }
-        ],
-        "measures": [
-          {
-            "agg": "count",
-            "as": "n",
-            "label": "People",
-            "format": "number"
-          }
-        ]
-      }
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   }
+  },
+  {
+   "id": "byloc",
+   "type": "pie",
+   "title": "People by location",
+   "subtitle": "Active, top 5",
+   "donut": true,
+   "stream": "hr_people",
+   "grid": {
+    "x": 6,
+    "y": 2,
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "location",
+    "groupLabel": "Location",
+    "top": 5,
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hires",
+   "type": "line",
+   "title": "Hires by year",
+   "stream": "hr_people",
+   "grid": {
+    "x": 0,
+    "y": 7,
+    "w": 12,
+    "h": 4
+   },
+   "query": {
+    "groupBy": "hire_date:year",
+    "groupLabel": "Year",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "Hires",
+      "format": "number"
+     }
+    ]
+   }
+  }
+ ],
+ "hatchery": [
+  {
+   "id": "h-bar",
+   "type": "bar",
+   "title": "Bar Chart",
+   "label": "Bar Chart",
+   "group": "Charts",
+   "stream": "hr_people",
+   "grid": {
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "grade",
+    "groupLabel": "Grade",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Active people by grade"
+  },
+  {
+   "id": "h-pie",
+   "type": "pie",
+   "title": "Pie Chart",
+   "label": "Pie Chart",
+   "group": "Charts",
+   "stream": "hr_people",
+   "grid": {
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "employment_type",
+    "groupLabel": "Type",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Active people by employment type"
+  },
+  {
+   "id": "h-line",
+   "type": "line",
+   "title": "Line Chart",
+   "label": "Line Chart",
+   "group": "Charts",
+   "stream": "hr_people",
+   "grid": {
+    "w": 12,
+    "h": 4
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "hire_date",
+      "op": ">=",
+      "value": "2023-01-01"
+     }
+    ],
+    "groupBy": "hire_date:quarter",
+    "groupLabel": "Quarter",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "Hires",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Hires by quarter since 2023"
+  },
+  {
+   "id": "h-area",
+   "type": "line",
+   "title": "Area Chart",
+   "label": "Area Chart",
+   "group": "Charts",
+   "stream": "hr_people",
+   "grid": {
+    "w": 12,
+    "h": 4
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "term_date",
+      "op": ">=",
+      "value": "2022-01-01"
+     }
+    ],
+    "groupBy": "term_date:quarter",
+    "groupLabel": "Quarter",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "Departures",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Departures by quarter since 2022",
+   "area": true
+  },
+  {
+   "id": "h-campaign",
+   "type": "text",
+   "title": "Campaign Summary",
+   "label": "Campaign Summary",
+   "group": "Text",
+   "stream": "campaign_summary",
+   "grid": {
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "select": [
+     "heading",
+     "body",
+     {
+      "field": "updated",
+      "format": "date"
+     }
+    ],
+    "pageSize": 5
+   },
+   "description": "Text read from a file; replace the file to update it"
+  },
+  {
+   "id": "h-hr",
+   "type": "table",
+   "title": "HR",
+   "label": "HR",
+   "group": "Ready-made",
+   "stream": "hr_people",
+   "grid": {
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "groupBy": "department",
+    "groupLabel": "Department",
+    "totals": true,
+    "sort": {
+     "by": "n",
+     "dir": "desc"
     },
-    {
-      "id": "hires25",
-      "type": "kpi",
-      "title": "Hired in 2025",
-      "subtitle": "All hires dated 2025",
-      "stream": "hr_people",
-      "grid": {
-        "x": 3,
-        "y": 0,
-        "w": 3,
-        "h": 2
-      },
-      "kpi": {
-        "value": "n"
-      },
-      "query": {
-        "filters": [
-          {
-            "field": "hire_date",
-            "op": ">=",
-            "value": "2025-01-01"
-          },
-          {
-            "field": "hire_date",
-            "op": "<=",
-            "value": "2025-12-31"
-          }
-        ],
-        "measures": [
-          {
-            "agg": "count",
-            "as": "n",
-            "label": "Hires",
-            "format": "number"
-          }
-        ]
-      }
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Headcount by department (a guess at what HR means)"
+  },
+  {
+   "id": "h-gaps",
+   "type": "bar",
+   "title": "Coverage Gaps",
+   "label": "Coverage Gaps",
+   "group": "Ready-made",
+   "stream": "hr_people",
+   "grid": {
+    "w": 12,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "location",
+    "groupLabel": "Location",
+    "seriesBy": "department",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Who is where, by department (a guess)",
+   "stack": true
+  },
+  {
+   "id": "h-schedule",
+   "type": "table",
+   "title": "Schedule",
+   "label": "Schedule",
+   "group": "Ready-made",
+   "stream": "locations",
+   "grid": {
+    "w": 6,
+    "h": 4
+   },
+   "query": {
+    "select": [
+     "location",
+     "region",
+     {
+      "field": "lease_end",
+      "format": "date"
+     }
+    ],
+    "sort": {
+     "by": "lease_end",
+     "dir": "asc"
     },
-    {
-      "id": "left25",
-      "type": "kpi",
-      "title": "Departures in 2025",
-      "subtitle": "People with a 2025 end date",
-      "stream": "hr_people",
-      "grid": {
-        "x": 6,
-        "y": 0,
-        "w": 3,
-        "h": 2
-      },
-      "kpi": {
-        "value": "n"
-      },
-      "query": {
-        "filters": [
-          {
-            "field": "term_date",
-            "op": ">=",
-            "value": "2025-01-01"
-          },
-          {
-            "field": "term_date",
-            "op": "<=",
-            "value": "2025-12-31"
-          }
-        ],
-        "measures": [
-          {
-            "agg": "count",
-            "as": "n",
-            "label": "Departures",
-            "format": "number"
-          }
-        ]
-      }
-    },
-    {
-      "id": "ft",
-      "type": "kpi",
-      "title": "Full-time share",
-      "subtitle": "Active people",
-      "stream": "hr_people",
-      "grid": {
-        "x": 9,
-        "y": 0,
-        "w": 3,
-        "h": 2
-      },
-      "kpi": {
-        "value": "n"
-      },
-      "query": {
-        "filters": [
-          {
-            "field": "status",
-            "op": "=",
-            "value": "Active"
-          },
-          {
-            "field": "employment_type",
-            "op": "=",
-            "value": "Full-time"
-          }
-        ],
-        "measures": [
-          {
-            "agg": "count",
-            "as": "n",
-            "label": "Full-time",
-            "format": "number"
-          }
-        ]
-      }
-    },
-    {
-      "id": "bydept",
-      "type": "bar",
-      "title": "People by department",
-      "subtitle": "Active",
-      "stream": "hr_people",
-      "grid": {
-        "x": 0,
-        "y": 2,
-        "w": 6,
-        "h": 5
-      },
-      "query": {
-        "filters": [
-          {
-            "field": "status",
-            "op": "=",
-            "value": "Active"
-          }
-        ],
-        "groupBy": "department",
-        "groupLabel": "Department",
-        "sort": {
-          "by": "n",
-          "dir": "desc"
-        },
-        "measures": [
-          {
-            "agg": "count",
-            "as": "n",
-            "label": "People",
-            "format": "number"
-          }
-        ]
-      }
-    },
-    {
-      "id": "byloc",
-      "type": "pie",
-      "title": "People by location",
-      "subtitle": "Active, top 5",
-      "donut": true,
-      "stream": "hr_people",
-      "grid": {
-        "x": 6,
-        "y": 2,
-        "w": 6,
-        "h": 5
-      },
-      "query": {
-        "filters": [
-          {
-            "field": "status",
-            "op": "=",
-            "value": "Active"
-          }
-        ],
-        "groupBy": "location",
-        "groupLabel": "Location",
-        "top": 5,
-        "measures": [
-          {
-            "agg": "count",
-            "as": "n",
-            "label": "People",
-            "format": "number"
-          }
-        ]
-      }
-    },
-    {
-      "id": "hires",
-      "type": "line",
-      "title": "Hires by year",
-      "stream": "hr_people",
-      "grid": {
-        "x": 0,
-        "y": 7,
-        "w": 12,
-        "h": 4
-      },
-      "query": {
-        "groupBy": "hire_date:year",
-        "groupLabel": "Year",
-        "measures": [
-          {
-            "agg": "count",
-            "as": "n",
-            "label": "Hires",
-            "format": "number"
-          }
-        ]
-      }
-    }
-  ]
+    "pageSize": 10
+   },
+   "description": "Lease end dates (a guess at what Schedule means)"
+  }
+ ]
 }

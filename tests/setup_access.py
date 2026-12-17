@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Test-site helper: creates Joomla groups Team and Management, view levels Team and Management
 (Team's level includes both groups; Management's only Management), and points the sample
-Team and Management Aquariums at them. Usage: setup_access.py <db> <prefix>"""
+Team and Management Aquariums at them. Run it again after a reinstall to remap the samples.
+Usage: setup_access.py <db> <prefix>"""
 import subprocess, sys, json
 db, pre = sys.argv[1], sys.argv[2]
 
@@ -11,8 +12,19 @@ def sql(q):
         raise SystemExit(r.stderr)
     return [l.split('\t') for l in r.stdout.splitlines() if l]
 
+def remap(tl, ml):
+    sql(f"update {pre}lateralline_aquariums set access={tl} where alias='team'")
+    sql(f"update {pre}lateralline_aquariums set access={ml} where alias='management'")
+    for t in ('actual', 'budget', 'budget_vs_actual'):
+        sql(f"update {pre}lateralline_streams set access={ml} where alias='{t}'")
+    # fish that name Joomla's standard level 3 (Special) now name the Management level
+    sql(f"update {pre}lateralline_aquariums set spec=replace(spec,'\"access\": 3','\"access\": {ml}')")
+
 if sql(f"select id from {pre}usergroups where title='Team'"):
-    print('already set up'); sys.exit(0)
+    # groups and levels exist (a reinstall puts the sample Aquariums back on the standard levels): remap only
+    remap(sql(f"select id from {pre}viewlevels where title='Team'")[0][0], sql(f"select id from {pre}viewlevels where title='Management Level'")[0][0])
+    print('already set up; sample access remapped'); sys.exit(0)
+
 reg = sql(f"select id from {pre}usergroups where title='Registered'")[0][0]
 sql(f"insert into {pre}usergroups (parent_id,lft,rgt,title) values ({reg},0,0,'Team')")
 team = sql(f"select id from {pre}usergroups where title='Team'")[0][0]
@@ -36,10 +48,5 @@ sql(f"insert into {pre}viewlevels (title,ordering,rules) values ('Team',10,'[{te
 sql(f"insert into {pre}viewlevels (title,ordering,rules) values ('Management Level',11,'[{mgr}]')")
 tl = sql(f"select id from {pre}viewlevels where title='Team'")[0][0]
 ml = sql(f"select id from {pre}viewlevels where title='Management Level'")[0][0]
-sql(f"update {pre}lateralline_aquariums set access={tl} where alias='team'")
-sql(f"update {pre}lateralline_aquariums set access={ml} where alias='management'")
-for t in ('actual', 'budget', 'budget_vs_actual'):
-    sql(f"update {pre}lateralline_streams set access={ml} where alias='{t}'")
-# fish that name Joomla's standard level 3 (Special) now name the Management level
-sql(f"update {pre}lateralline_aquariums set spec=replace(spec,'\"access\": 3','\"access\": {ml}')")
+remap(tl, ml)
 print('team group', team, 'mgr group', mgr, 'team level', tl, 'mgmt level', ml)

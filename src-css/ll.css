@@ -305,6 +305,108 @@
 .ll-pager span {
   margin-right: auto;
 }
+.ll-tools {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ll-auto {
+  grid-column: span var(--ll-w);
+  grid-row: span var(--ll-h);
+}
+.ll-note-card {
+  border-bottom: 1px solid var(--ll-grid);
+  padding: 0 0 8px;
+}
+.ll-note-card + .ll-note-card {
+  padding-top: 8px;
+}
+.ll-note-card:last-child {
+  border-bottom: 0;
+}
+.ll-note-h {
+  color: var(--ll-ink);
+  font-size: .9375rem;
+  margin: 0 0 4px;
+}
+.ll-note-p {
+  color: var(--ll-ink);
+  font-size: .875rem;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+.ll-note-u {
+  color: var(--ll-ink2);
+  font-size: .75rem;
+  margin: 0;
+}
+.ll-hatchery {
+  background: var(--ll-surface);
+  border-left: 1px solid var(--ll-base);
+  bottom: 0;
+  box-shadow: -4px 0 16px rgba(0, 0, 0, .18);
+  color: var(--ll-ink);
+  overflow-y: auto;
+  padding: 14px 16px;
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: min(24rem, 100vw);
+  z-index: 1000;
+}
+.ll-hatchery[hidden] {
+  display: none;
+}
+.ll-h-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+.ll-h-title {
+  font-size: 1.125rem;
+  margin: 0;
+}
+.ll-h-title:focus-visible {
+  outline: 2px solid var(--ll-s1);
+  outline-offset: 2px;
+}
+.ll-h-sub {
+  border-top: 1px solid var(--ll-grid);
+  font-size: .9375rem;
+  margin: 14px 0 6px;
+  padding-top: 10px;
+}
+.ll-h-group {
+  color: var(--ll-ink2);
+  font-size: .8125rem;
+  font-weight: 600;
+  margin: 10px 0 2px;
+}
+.ll-h-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ll-h-list li {
+  align-items: center;
+  border-bottom: 1px solid var(--ll-grid);
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.ll-h-name {
+  font-size: .875rem;
+}
+.ll-h-name small {
+  color: var(--ll-ink2);
+  display: block;
+  font-size: .75rem;
+}
+.ll-h-foot {
+  margin: 14px 0 6px;
+}
 @media (max-width: 700px) {
   .ll-grid {
     grid-auto-rows: auto;

@@ -1,141 +1,418 @@
 {
-  "title": "Team dashboard",
-  "subtitle": "Made-up sample data for the Team level.",
-  "controls": [
-    {
-      "id": "dept",
-      "type": "select",
-      "label": "Department",
-      "column": "department"
+ "title": "Team dashboard",
+ "subtitle": "Made-up sample data for the Team level.",
+ "controls": [
+  {
+   "id": "dept",
+   "type": "select",
+   "label": "Department",
+   "column": "department"
+  },
+  {
+   "id": "loc",
+   "type": "select",
+   "label": "Location",
+   "column": "location"
+  }
+ ],
+ "fish": [
+  {
+   "id": "grade",
+   "type": "bar",
+   "title": "Grade by department",
+   "subtitle": "Active, stacked",
+   "stack": true,
+   "stream": "hr_people",
+   "grid": {
+    "x": 0,
+    "y": 0,
+    "w": 7,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "department",
+    "groupLabel": "Department",
+    "seriesBy": "grade",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   }
+  },
+  {
+   "id": "type",
+   "type": "pie",
+   "title": "Employment type",
+   "subtitle": "Active",
+   "stream": "hr_people",
+   "grid": {
+    "x": 7,
+    "y": 0,
+    "w": 5,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "employment_type",
+    "groupLabel": "Type",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bva",
+   "type": "table",
+   "title": "Budget against actual",
+   "subtitle": "By department, fiscal 2026 to date",
+   "stream": "budget_vs_actual",
+   "access": 3,
+   "grid": {
+    "x": 0,
+    "y": 5,
+    "w": 12,
+    "h": 6
+   },
+   "query": {
+    "groupBy": "department",
+    "groupLabel": "Department",
+    "totals": true,
+    "measures": [
+     {
+      "agg": "sum",
+      "as": "budget",
+      "label": "Budget",
+      "format": "currency",
+      "field": "budget_amount"
+     },
+     {
+      "agg": "sum",
+      "as": "actual",
+      "label": "Actual",
+      "format": "currency",
+      "field": "actual_amount"
+     },
+     {
+      "calc": [
+       "sub",
+       "budget",
+       "actual"
+      ],
+      "as": "left",
+      "label": "Remaining",
+      "format": "currency"
+     },
+     {
+      "calc": [
+       "div",
+       "actual",
+       "budget"
+      ],
+      "as": "used",
+      "label": "Used",
+      "format": "percent"
+     }
+    ]
+   }
+  }
+ ],
+ "hatchery": [
+  {
+   "id": "h-bar",
+   "type": "bar",
+   "title": "Bar Chart",
+   "label": "Bar Chart",
+   "group": "Charts",
+   "stream": "hr_people",
+   "grid": {
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "grade",
+    "groupLabel": "Grade",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Active people by grade"
+  },
+  {
+   "id": "h-pie",
+   "type": "pie",
+   "title": "Pie Chart",
+   "label": "Pie Chart",
+   "group": "Charts",
+   "stream": "hr_people",
+   "grid": {
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "employment_type",
+    "groupLabel": "Type",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Active people by employment type"
+  },
+  {
+   "id": "h-line",
+   "type": "line",
+   "title": "Line Chart",
+   "label": "Line Chart",
+   "group": "Charts",
+   "stream": "hr_people",
+   "grid": {
+    "w": 12,
+    "h": 4
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "hire_date",
+      "op": ">=",
+      "value": "2023-01-01"
+     }
+    ],
+    "groupBy": "hire_date:quarter",
+    "groupLabel": "Quarter",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "Hires",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Hires by quarter since 2023"
+  },
+  {
+   "id": "h-area",
+   "type": "line",
+   "title": "Area Chart",
+   "label": "Area Chart",
+   "group": "Charts",
+   "stream": "hr_people",
+   "grid": {
+    "w": 12,
+    "h": 4
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "term_date",
+      "op": ">=",
+      "value": "2022-01-01"
+     }
+    ],
+    "groupBy": "term_date:quarter",
+    "groupLabel": "Quarter",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "Departures",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Departures by quarter since 2022",
+   "area": true
+  },
+  {
+   "id": "h-campaign",
+   "type": "text",
+   "title": "Campaign Summary",
+   "label": "Campaign Summary",
+   "group": "Text",
+   "stream": "campaign_summary",
+   "grid": {
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "select": [
+     "heading",
+     "body",
+     {
+      "field": "updated",
+      "format": "date"
+     }
+    ],
+    "pageSize": 5
+   },
+   "description": "Text read from a file; replace the file to update it"
+  },
+  {
+   "id": "h-hr",
+   "type": "table",
+   "title": "HR",
+   "label": "HR",
+   "group": "Ready-made",
+   "stream": "hr_people",
+   "grid": {
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "groupBy": "department",
+    "groupLabel": "Department",
+    "totals": true,
+    "sort": {
+     "by": "n",
+     "dir": "desc"
     },
-    {
-      "id": "loc",
-      "type": "select",
-      "label": "Location",
-      "column": "location"
-    }
-  ],
-  "fish": [
-    {
-      "id": "grade",
-      "type": "bar",
-      "title": "Grade by department",
-      "subtitle": "Active, stacked",
-      "stack": true,
-      "stream": "hr_people",
-      "grid": {
-        "x": 0,
-        "y": 0,
-        "w": 7,
-        "h": 5
-      },
-      "query": {
-        "filters": [
-          {
-            "field": "status",
-            "op": "=",
-            "value": "Active"
-          }
-        ],
-        "groupBy": "department",
-        "groupLabel": "Department",
-        "seriesBy": "grade",
-        "measures": [
-          {
-            "agg": "count",
-            "as": "n",
-            "label": "People",
-            "format": "number"
-          }
-        ]
-      }
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Headcount by department (a guess at what HR means)"
+  },
+  {
+   "id": "h-gaps",
+   "type": "bar",
+   "title": "Coverage Gaps",
+   "label": "Coverage Gaps",
+   "group": "Ready-made",
+   "stream": "hr_people",
+   "grid": {
+    "w": 12,
+    "h": 5
+   },
+   "query": {
+    "filters": [
+     {
+      "field": "status",
+      "op": "=",
+      "value": "Active"
+     }
+    ],
+    "groupBy": "location",
+    "groupLabel": "Location",
+    "seriesBy": "department",
+    "measures": [
+     {
+      "agg": "count",
+      "as": "n",
+      "label": "People",
+      "format": "number"
+     }
+    ]
+   },
+   "description": "Who is where, by department (a guess)",
+   "stack": true
+  },
+  {
+   "id": "h-schedule",
+   "type": "table",
+   "title": "Schedule",
+   "label": "Schedule",
+   "group": "Ready-made",
+   "stream": "locations",
+   "grid": {
+    "w": 6,
+    "h": 4
+   },
+   "query": {
+    "select": [
+     "location",
+     "region",
+     {
+      "field": "lease_end",
+      "format": "date"
+     }
+    ],
+    "sort": {
+     "by": "lease_end",
+     "dir": "asc"
     },
-    {
-      "id": "type",
-      "type": "pie",
-      "title": "Employment type",
-      "subtitle": "Active",
-      "stream": "hr_people",
-      "grid": {
-        "x": 7,
-        "y": 0,
-        "w": 5,
-        "h": 5
-      },
-      "query": {
-        "filters": [
-          {
-            "field": "status",
-            "op": "=",
-            "value": "Active"
-          }
-        ],
-        "groupBy": "employment_type",
-        "groupLabel": "Type",
-        "measures": [
-          {
-            "agg": "count",
-            "as": "n",
-            "label": "People",
-            "format": "number"
-          }
-        ]
-      }
+    "pageSize": 10
+   },
+   "description": "Lease end dates (a guess at what Schedule means)"
+  },
+  {
+   "id": "h-budget",
+   "type": "bar",
+   "title": "Budget",
+   "label": "Budget",
+   "group": "Ready-made",
+   "stream": "budget_vs_actual",
+   "grid": {
+    "w": 6,
+    "h": 5
+   },
+   "query": {
+    "groupBy": "department",
+    "groupLabel": "Department",
+    "sort": {
+     "by": "b",
+     "dir": "desc"
     },
-    {
-      "id": "bva",
-      "type": "table",
-      "title": "Budget against actual",
-      "subtitle": "By department, fiscal 2026 to date",
-      "stream": "budget_vs_actual",
-      "access": 3,
-      "grid": {
-        "x": 0,
-        "y": 5,
-        "w": 12,
-        "h": 6
-      },
-      "query": {
-        "groupBy": "department",
-        "groupLabel": "Department",
-        "totals": true,
-        "measures": [
-          {
-            "agg": "sum",
-            "as": "budget",
-            "label": "Budget",
-            "format": "currency",
-            "field": "budget_amount"
-          },
-          {
-            "agg": "sum",
-            "as": "actual",
-            "label": "Actual",
-            "format": "currency",
-            "field": "actual_amount"
-          },
-          {
-            "calc": [
-              "sub",
-              "budget",
-              "actual"
-            ],
-            "as": "left",
-            "label": "Remaining",
-            "format": "currency"
-          },
-          {
-            "calc": [
-              "div",
-              "actual",
-              "budget"
-            ],
-            "as": "used",
-            "label": "Used",
-            "format": "percent"
-          }
-        ]
-      }
-    }
-  ]
+    "measures": [
+     {
+      "agg": "sum",
+      "as": "b",
+      "label": "Budget",
+      "format": "currency",
+      "field": "budget_amount"
+     }
+    ]
+   },
+   "description": "Budget by department (a guess)"
+  }
+ ]
 }

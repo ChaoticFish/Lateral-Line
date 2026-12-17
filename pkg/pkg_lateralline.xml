@@ -8,7 +8,7 @@
     <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
     <authorEmail>info@chaoticfishdesign.com</authorEmail>
     <authorUrl>https://chaoticfishdesign.com</authorUrl>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <description>Lateral Line builds dashboards (Aquariums) from CSV and JSON files (Streams). Joomla 5.4 and 6, PHP 8.2 or newer.</description>
     <scriptfile>script.php</scriptfile>
     <blockChildUninstall>true</blockChildUninstall>

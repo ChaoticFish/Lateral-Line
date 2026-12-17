@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.1.0';
+  var VERSION = '0.2.0';
   var root = document.querySelector('[data-ll-aquarium]');
   var specEl = document.querySelector('[data-ll-spec]');
 
@@ -164,16 +164,51 @@
 
   /* ---------- fish shells ---------- */
 
-  var grid = spec.fish;
+  /* every fish this visitor may read; "layout" says which are on the page */
+  var defs = {};
+  var order = {};
+  var layout = { add: ((spec.layout && spec.layout.add) || []).slice(), remove: ((spec.layout && spec.layout.remove) || []).slice() };
+
+  spec.fish.forEach(function (d, i) { defs[d.id] = d; order[d.id] = i; });
+
+  function onPage(id) {
+    var d = defs[id];
+
+    return !!d && (d.hatch ? layout.add.indexOf(id) > -1 : layout.remove.indexOf(id) === -1);
+  }
+
+  /** Keep the page's reading order the same as its look: the Aquarium's own fish first, then added fish in the order added. */
+  function rank(id) {
+    return defs[id].hatch ? 1000 + layout.add.indexOf(id) : order[id];
+  }
+
+  function place(el, def) {
+    var mine = rank(def.id);
+    var next = null;
+
+    el.setAttribute('data-ll-rank', String(mine));
+
+    Array.prototype.some.call(gridEl.children, function (c) {
+      if (+c.getAttribute('data-ll-rank') > mine) { next = c; return true; }
+
+      return false;
+    });
+    gridEl.insertBefore(el, next);
+  }
 
   function buildShell(def) {
     var g = def.grid || { x: 0, y: 0, w: 4, h: 4 };
     var el = document.createElement('section');
     var uid = 'll-f' + (++seq);
 
-    el.className = 'll-fish ll-t-' + def.type;
-    el.style.setProperty('--ll-x', String(g.x + 1));
-    el.style.setProperty('--ll-y', String(g.y + 1));
+    el.className = 'll-fish ll-t-' + def.type + (def.hatch ? ' ll-auto' : '');
+    el.setAttribute('data-ll-id', def.id);
+
+    if (!def.hatch) {
+      el.style.setProperty('--ll-x', String(g.x + 1));
+      el.style.setProperty('--ll-y', String(g.y + 1));
+    }
+
     el.style.setProperty('--ll-w', String(g.w));
     el.style.setProperty('--ll-h', String(g.h));
     el.setAttribute('aria-labelledby', uid + '-t');
@@ -189,7 +224,7 @@
     };
 
     fish[def.id] = f;
-    gridEl.appendChild(el);
+    place(el, def);
 
     var tbl = el.querySelector('[data-ll-table]');
 
@@ -257,6 +292,8 @@
 
     if (f.def.type === 'kpi') {
       drawKpi(f);
+    } else if (f.def.type === 'text') {
+      drawText(f);
     } else if (f.def.type === 'table' || f.asTable) {
       drawTable(f);
     } else {
@@ -302,6 +339,35 @@
     cEl.textContent = col.label + (ti > -1 && d.rows[0][ti] != null ? ' · ' + T('COM_LATERALLINE_JS_OF_TARGET', fmt(d.rows[0][ti], d.columns[ti], 'compact')) : '');
 
     if (fmt(v, col, 'compact') !== fmt(v, col, 'full')) { vEl.setAttribute('title', fmt(v, col, 'full')); }
+  }
+
+  /* ---------- text (Campaign Summary): plain text from a file, never HTML ---------- */
+
+  function drawText(f) {
+    var d = f.data;
+    var hi = colIndex(d.columns, 'heading', -1);
+    var bi = colIndex(d.columns, 'body', d.columns.length > 1 ? 1 : 0);
+    var ui = colIndex(d.columns, 'updated', -1);
+    var h = '';
+
+    d.rows.forEach(function (r) {
+      h += '<article class="ll-note-card">';
+
+      if (hi > -1 && r[hi]) { h += '<h3 class="ll-note-h">' + esc(r[hi]) + '</h3>'; }
+
+      String(r[bi] === null || r[bi] === undefined ? '' : r[bi]).split(/\n{2,}/).forEach(function (p) {
+        if (p.trim() !== '') { h += '<p class="ll-note-p">' + esc(p.trim()).replace(/\n/g, '<br>') + '</p>'; }
+      });
+
+      if (ui > -1 && r[ui]) { h += '<p class="ll-note-u">' + esc(T('COM_LATERALLINE_JS_TEXT_UPDATED', fmt(r[ui], d.columns[ui], 'full'))) + '</p>'; }
+
+      h += '</article>';
+    });
+    f.body.classList.add('ll-scroll');
+    f.body.setAttribute('role', 'region');
+    f.body.setAttribute('tabindex', '0');
+    f.body.setAttribute('aria-labelledby', f.titleId);
+    f.body.innerHTML = h;
   }
 
   /* ---------- table ---------- */
@@ -415,6 +481,14 @@
     }
 
     return what + ' ' + T('COM_LATERALLINE_JS_TABLE_VIEW') + '.';
+  }
+
+  function longestWord(list) {
+    var n = 0;
+
+    list.forEach(function (l) { String(l).split(/\s+/).forEach(function (w) { n = Math.max(n, w.length); }); });
+
+    return n;
   }
 
   function drawChart(f) {
@@ -535,7 +609,10 @@
       type: 'category', data: cats, boundaryGap: type === 'bar',
       axisLine: { lineStyle: { color: c.base, width: 1 } }, axisTick: { show: false },
       axisLabel: rows.length <= 12
-        ? { color: c.ink2, interval: 0, margin: 10, overflow: 'break', width: Math.max(40, Math.floor(host.clientWidth / rows.length) - 6) }
+        ? (longestWord(cats) * 7 > Math.floor(host.clientWidth / rows.length) - 6
+          // a single word too long for its slot would be cut mid-word: slant the labels instead
+          ? { color: c.ink2, interval: 0, margin: 8, rotate: 35 }
+          : { color: c.ink2, interval: 0, margin: 10, overflow: 'break', width: Math.max(40, Math.floor(host.clientWidth / rows.length) - 6) })
         : { color: c.ink2, hideOverlap: true, margin: 10 }
     };
     base.yAxis = {
@@ -608,8 +685,17 @@
 
       applyControlValues(data.controls);
       all.forEach(function (f) {
+        var got = (data.fish || {})[f.id];
+
         f.body.removeAttribute('aria-busy');
-        f.data = (data.fish || {})[f.id] || { error: 1 };
+
+        if (!got) {
+          // put on the page in this visit and not saved yet: ask for it by name
+          reloadOne(f, 'add');
+          return;
+        }
+
+        f.data = got || { error: 1 };
         draw(f);
       });
     }).catch(function () {
@@ -709,6 +795,186 @@
     ctlEl.addEventListener('submit', function (e) { e.preventDefault(); });
   }
 
+  /* ---------- Hatchery: add and remove fish (a right-side panel) ---------- */
+
+  var panel = root.querySelector('[data-ll-hatchery]');
+  var hBtn = root.querySelector('[data-ll-hatchery-btn]');
+  var member = root.getAttribute('data-ll-member') === '1';
+  var saveStatus = '';
+
+  function putOnPage(id) {
+    var d = defs[id];
+
+    if (!d || onPage(id)) { return; }
+
+    if (d.hatch) { layout.add.push(id); } else { layout.remove.splice(layout.remove.indexOf(id), 1); }
+
+    var f = buildShell(d);
+
+    setMsg(f, T('COM_LATERALLINE_JS_LOADING'), false);
+    reloadOne(f, 'add');
+    f.el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  function takeOff(id) {
+    var f = fish[id];
+
+    if (!f || !onPage(id)) { return; }
+
+    disposeChart(f);
+    f.ticket += 1;
+    f.el.parentNode.removeChild(f.el);
+    delete fish[id];
+
+    if (defs[id].hatch) { layout.add.splice(layout.add.indexOf(id), 1); } else { layout.remove.push(id); }
+  }
+
+  function persist(reset) {
+    if (!member) { saveStatus = 'guest'; return Promise.resolve(); }
+
+    var body = new URLSearchParams();
+
+    body.append(root.getAttribute('data-ll-token'), '1');
+
+    if (reset) {
+      body.append('reset', '1');
+    } else {
+      layout.add.forEach(function (i) { body.append('add[]', i); });
+      layout.remove.forEach(function (i) { body.append('remove[]', i); });
+    }
+
+    return fetch(root.getAttribute('data-ll-save'), {
+      method: 'POST', credentials: 'same-origin', body: body, headers: { Accept: 'application/json' }
+    }).then(function (r) {
+      if (!r.ok) { throw new Error('http ' + r.status); }
+
+      saveStatus = 'saved';
+    }).catch(function () {
+      saveStatus = 'failed';
+    });
+  }
+
+  function reportSave() {
+    var el = panel.querySelector('[data-ll-h-status]');
+    var msg = saveStatus === 'failed' ? T('COM_LATERALLINE_JS_HATCHERY_NOT_SAVED') : saveStatus === 'saved' ? T('COM_LATERALLINE_JS_HATCHERY_SAVED') : '';
+
+    if (el) { el.textContent = msg; }
+
+    if (saveStatus === 'failed') { say(msg); }
+  }
+
+  function changed() {
+    return layout.add.length > 0 || layout.remove.length > 0;
+  }
+
+  function renderHatchery(focusSel) {
+    var on = [];
+    var avail = [];
+    var groups = [];
+    var byGroup = {};
+
+    spec.fish.forEach(function (d) { (onPage(d.id) ? on : avail).push(d); });
+    on.sort(function (a, b) { return rank(a.id) - rank(b.id); });
+
+    avail.forEach(function (d) {
+      var g = d.hatch ? (d.group || T('COM_LATERALLINE_JS_HATCHERY_GROUP_OTHER')) : T('COM_LATERALLINE_JS_HATCHERY_RESTORE');
+
+      if (!byGroup[g]) { byGroup[g] = []; groups.push(g); }
+
+      byGroup[g].push(d);
+    });
+
+    var h = '<div class="ll-h-head"><h2 class="ll-h-title" id="ll-hatchery-t" tabindex="-1">' + esc(T('COM_LATERALLINE_JS_HATCHERY')) + '</h2>' +
+      '<button type="button" class="ll-btn ll-btn-s" data-ll-h-close>' + esc(T('COM_LATERALLINE_JS_HATCHERY_CLOSE')) + '</button></div>' +
+      '<p class="ll-note">' + esc(T(member ? 'COM_LATERALLINE_JS_HATCHERY_MEMBER' : 'COM_LATERALLINE_JS_HATCHERY_GUEST')) + '</p>' +
+      '<h3 class="ll-h-sub">' + esc(T('COM_LATERALLINE_JS_HATCHERY_ON')) + '</h3><ul class="ll-h-list">';
+
+    on.forEach(function (d) {
+      h += '<li><span class="ll-h-name">' + esc(d.label || d.title) + '</span><button type="button" class="ll-btn ll-btn-s" data-ll-remove="' + esc(d.id) +
+        '" aria-label="' + esc(T('COM_LATERALLINE_JS_HATCHERY_REMOVE_ONE', d.label || d.title)) + '">' + esc(T('COM_LATERALLINE_JS_HATCHERY_REMOVE_ONE', '')).trim() + '</button></li>';
+    });
+    h += '</ul><h3 class="ll-h-sub">' + esc(T('COM_LATERALLINE_JS_HATCHERY_ADD')) + '</h3>';
+
+    if (!avail.length) { h += '<p class="ll-note">' + esc(T('COM_LATERALLINE_JS_HATCHERY_NONE')) + '</p>'; }
+
+    groups.forEach(function (g) {
+      h += '<h4 class="ll-h-group">' + esc(g) + '</h4><ul class="ll-h-list">';
+      byGroup[g].forEach(function (d) {
+        h += '<li><span class="ll-h-name">' + esc(d.label || d.title) + (d.about ? '<small>' + esc(d.about) + '</small>' : '') + '</span>' +
+          '<button type="button" class="ll-btn ll-btn-s" data-ll-add="' + esc(d.id) + '" aria-label="' + esc(T('COM_LATERALLINE_JS_HATCHERY_ADD_ONE', d.label || d.title)) + '">' +
+          esc(d.hatch ? T('COM_LATERALLINE_JS_HATCHERY_ADD_ONE', '').trim() : T('COM_LATERALLINE_JS_HATCHERY_RESTORE')) + '</button></li>';
+      });
+      h += '</ul>';
+    });
+
+    h += '<p class="ll-h-foot"><button type="button" class="ll-btn ll-btn-s" data-ll-reset' + (changed() ? '' : ' disabled') + '>' +
+      esc(T('COM_LATERALLINE_JS_HATCHERY_RESET')) + '</button></p>';
+
+    h += '<p class="ll-note" data-ll-h-status></p>';
+
+    panel.innerHTML = h;
+
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-ll-add]'), function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-ll-add');
+        var d = defs[id];
+
+        putOnPage(id);
+        say(T('COM_LATERALLINE_JS_HATCHERY_ADDED', d.label || d.title));
+        persist(false).then(reportSave);
+        renderHatchery('[data-ll-remove="' + id + '"]');
+      });
+    });
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-ll-remove]'), function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-ll-remove');
+        var d = defs[id];
+
+        takeOff(id);
+        say(T('COM_LATERALLINE_JS_HATCHERY_REMOVED', d.label || d.title));
+        persist(false).then(reportSave);
+        renderHatchery('[data-ll-add="' + id + '"]');
+      });
+    });
+    panel.querySelector('[data-ll-reset]').addEventListener('click', function () {
+      layout.add.slice().forEach(takeOff);
+      layout.remove.slice().forEach(putOnPage);
+      layout = { add: [], remove: [] };
+      say(T('COM_LATERALLINE_JS_HATCHERY_RESET_DONE'));
+      persist(true).then(reportSave);
+      renderHatchery('#ll-hatchery-t');
+    });
+    panel.querySelector('[data-ll-h-close]').addEventListener('click', function () { closeHatchery(true); });
+
+    var target = focusSel ? panel.querySelector(focusSel) : null;
+
+    if (target) { target.focus(); }
+  }
+
+  function openHatchery() {
+    panel.hidden = false;
+    hBtn.setAttribute('aria-expanded', 'true');
+    renderHatchery('#ll-hatchery-t');
+  }
+
+  function closeHatchery(refocus) {
+    panel.hidden = true;
+    hBtn.setAttribute('aria-expanded', 'false');
+
+    if (refocus) { hBtn.focus(); }
+  }
+
+  function buildHatchery() {
+    if (!panel || !hBtn) { return; }
+
+    hBtn.addEventListener('click', function () {
+      if (panel.hidden) { openHatchery(); } else { closeHatchery(true); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) { closeHatchery(true); }
+    });
+  }
+
   /* ---------- theme ---------- */
 
   var themes = ['auto', 'light', 'dark'];
@@ -741,9 +1007,11 @@
 
   /* ---------- start ---------- */
 
-  grid.forEach(buildShell);
+  spec.fish.filter(function (d) { return onPage(d.id) && !d.hatch; }).forEach(buildShell);
+  layout.add.forEach(function (id) { if (onPage(id)) { buildShell(defs[id]); } });
   buildControls();
   reloadAll();
+  buildHatchery();
 
   window.LateralLine = { version: VERSION, fish: fish, reload: reloadAll };
 }());

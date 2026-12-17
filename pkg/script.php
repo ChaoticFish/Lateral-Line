@@ -87,11 +87,21 @@ return new class () implements ServiceProviderInterface {
 
                 public function postflight(string $type, InstallerAdapter $adapter): bool
                 {
-                    if ($type !== 'install') {
+                    $app = Factory::getApplication();
+
+                    if ($type === 'update') {
+                        try {
+                            $this->upgradeSamples();
+                        } catch (\Throwable $e) {
+                            $app->enqueueMessage('Lateral Line was updated, but the new sample data could not be added: ' . get_class($e) . ' ' . $e->getMessage() . ' (line ' . $e->getLine() . ')', 'warning');
+                        }
+
                         return true;
                     }
 
-                    $app = Factory::getApplication();
+                    if ($type !== 'install') {
+                        return true;
+                    }
 
                     try {
                         $this->samples();
@@ -135,6 +145,7 @@ return new class () implements ServiceProviderInterface {
                         'budget'    => ['Budget (sample)', 'budget.csv', 3, ['min_group' => 0, 'fiscal_start' => 1]],
                         'actual'    => ['Actual spending (sample)', 'actual.csv', 3, ['min_group' => 0, 'fiscal_start' => 1]],
                         'locations' => ['Locations (JSON sample)', 'locations.json', 1, ['min_group' => 0]],
+                        'campaign_summary' => ['Campaign summary (text sample)', 'campaign_summary.json', 1, ['min_group' => 0]],
                     ];
 
                     foreach ($streams as $alias => [$title, $file, $access, $cfg]) {
@@ -176,6 +187,61 @@ return new class () implements ServiceProviderInterface {
                             'spec' => (string) file_get_contents($src . '/' . $file), 'published' => 1, 'access' => $access,
                             'created' => $now, 'created_by' => $user, 'modified' => $now, 'modified_by' => $user,
                         ]);
+                    }
+                }
+
+                /**
+                 * 0.2.0: the Hatchery and the Campaign Summary text. Adds the sample text Stream if the sample data is there
+                 * and it is not, and gives the three sample Aquariums their Hatchery if (and only if) they have none.
+                 * Anything else you changed is left alone.
+                 */
+                private function upgradeSamples(): void
+                {
+                    $db  = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+                    $src = JPATH_ROOT . '/media/com_lateralline/samples';
+                    $dir = JPATH_ROOT . '/lateralline-data';
+                    $q   = $db->getQuery(true);
+
+                    $db->setQuery('SELECT ' . $db->quoteName('alias') . ' FROM ' . $db->quoteName('#__lateralline_streams'));
+                    $have = $db->loadColumn() ?: [];
+
+                    if (in_array('hr_people', $have, true) && !in_array('campaign_summary', $have, true) && is_dir($dir) && is_file($src . '/campaign_summary.json')) {
+                        $name = 's' . bin2hex(random_bytes(6)) . '.json';
+
+                        if (@copy($src . '/campaign_summary.json', $dir . '/' . $name)) {
+                            $now  = Factory::getDate()->toSql();
+                            $user = (int) (Factory::getApplication()->getIdentity()->id ?? 0);
+
+                            $this->insert($db, '#__lateralline_streams', [
+                                'title' => 'Campaign summary (text sample)', 'alias' => 'campaign_summary', 'type' => 'file', 'file' => $name,
+                                'original_name' => 'campaign_summary.json', 'file_size' => filesize($src . '/campaign_summary.json'),
+                                'settings' => json_encode(['min_group' => 0]), 'published' => 1, 'access' => 1,
+                                'created' => $now, 'created_by' => $user, 'modified' => $now, 'modified_by' => $user,
+                            ]);
+                            $have[] = 'campaign_summary';
+                        }
+                    }
+
+                    if (!in_array('campaign_summary', $have, true)) {
+                        return; // no sample text Stream, so the sample Hatchery would point at nothing
+                    }
+
+                    foreach (['workforce', 'team', 'management'] as $alias) {
+                        $db->setQuery(
+                            $db->getQuery(true)->select(['id', 'spec'])->from($db->quoteName('#__lateralline_aquariums'))
+                                ->where($db->quoteName('alias') . ' = :a')->bind(':a', $alias)
+                        );
+                        $row  = $db->loadObject();
+                        $spec = $row ? json_decode((string) $row->spec, true) : null;
+                        $new  = is_file($src . '/aquarium_' . $alias . '.json') ? json_decode((string) file_get_contents($src . '/aquarium_' . $alias . '.json'), true) : null;
+
+                        if (!is_array($spec) || !is_array($new) || isset($spec['hatchery']) || empty($new['hatchery'])) {
+                            continue;
+                        }
+
+                        $spec['hatchery'] = $new['hatchery'];
+                        $upd = (object) ['id' => $row->id, 'spec' => json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)];
+                        $db->updateObject('#__lateralline_aquariums', $upd, 'id');
                     }
                 }
 

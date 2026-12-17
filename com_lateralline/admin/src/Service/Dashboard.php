@@ -79,6 +79,16 @@ final class Dashboard
 
         $spec['fish'] = $fish;
 
+        $hatch = [];
+
+        foreach ((array) ($spec['hatchery'] ?? []) as $f) {
+            if (is_array($f) && $this->mayRead($f)) {
+                $hatch[] = $f;
+            }
+        }
+
+        $spec['hatchery'] = $hatch;
+
         $controls = [];
 
         foreach ((array) ($spec['controls'] ?? []) as $c) {
@@ -97,6 +107,68 @@ final class Dashboard
     }
 
     /**
+     * Put one visitor's saved changes on top of the visible Aquarium: fish they removed are taken off the page,
+     * Hatchery fish they added are put on it (in the order they added them). Ids that no longer exist are ignored.
+     * The result keeps every visible fish in "pool" so a removed fish can be put back without another request to the server.
+     *
+     * @param   array  $spec    The visible spec (see visible()).
+     * @param   array  $layout  ['add' => list of Hatchery ids, 'remove' => list of fish ids].
+     *
+     * @return  array
+     */
+    public function withLayout(array $spec, array $layout): array
+    {
+        $base   = [];
+        $hatch  = [];
+        $remove = array_flip(array_map('strval', (array) ($layout['remove'] ?? [])));
+
+        foreach ((array) $spec['fish'] as $f) {
+            $base[$f['id']] = $f;
+        }
+
+        foreach ((array) ($spec['hatchery'] ?? []) as $f) {
+            $hatch[$f['id']] = $f;
+        }
+
+        $spec['pool'] = array_values($base + $hatch);
+        $fish         = [];
+
+        foreach ($base as $id => $f) {
+            if (!isset($remove[$id])) {
+                $fish[] = $f;
+            }
+        }
+
+        foreach (array_unique(array_map('strval', (array) ($layout['add'] ?? []))) as $id) {
+            if (isset($hatch[$id])) {
+                $f         = $hatch[$id];
+                $f['added'] = true;
+                $fish[]    = $f;
+            }
+        }
+
+        $spec['fish'] = $fish;
+
+        return $spec;
+    }
+
+    /**
+     * Keep only what makes sense for this Aquarium and visitor: Hatchery ids that exist and are readable,
+     * fish ids that exist on the page. Used before saving, so a saved layout never holds junk.
+     *
+     * @return  array{add: list<string>, remove: list<string>}
+     */
+    public function cleanLayout(array $spec, array $given): array
+    {
+        $fish   = array_column((array) ($spec['fish'] ?? []), 'id');
+        $hatch  = array_column((array) ($spec['hatchery'] ?? []), 'id');
+        $add    = array_values(array_unique(array_filter(array_map('strval', (array) ($given['add'] ?? [])), static fn($i) => in_array($i, $hatch, true))));
+        $remove = array_values(array_unique(array_filter(array_map('strval', (array) ($given['remove'] ?? [])), static fn($i) => in_array($i, $fish, true))));
+
+        return ['add' => array_slice($add, 0, 30), 'remove' => array_slice($remove, 0, 40)];
+    }
+
+    /**
      * Data for the fish a visitor asked for (all of them, or one), with their filter choices applied.
      *
      * @param   array        $spec   The visible spec.
@@ -110,7 +182,8 @@ final class Dashboard
         $controls = $this->cleanControls($spec, (array) ($input['controls'] ?? []));
         $only     = (string) ($input['fish'] ?? '');
 
-        foreach ($spec['fish'] as $f) {
+        // one fish may be any fish the visitor can read (a fish they removed, or one from the Hatchery, can be put back)
+        foreach ($only !== '' ? (array) ($spec['pool'] ?? $spec['fish']) : $spec['fish'] as $f) {
             if ($only !== '' && $f['id'] !== $only) {
                 continue;
             }
@@ -160,7 +233,7 @@ final class Dashboard
     {
         $min = 0;
 
-        foreach ((array) ($spec['fish'] ?? []) as $f) {
+        foreach ((array) ($spec['pool'] ?? $spec['fish'] ?? []) as $f) {
             $row = $this->streams->row((string) $f['stream']);
 
             if (!$row) {

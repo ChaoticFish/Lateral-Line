@@ -9,6 +9,7 @@
 namespace ChaoticFishDesign\Component\LateralLine\Site\Model;
 
 use ChaoticFishDesign\Component\LateralLine\Administrator\Service\Dashboard;
+use ChaoticFishDesign\Component\LateralLine\Administrator\Service\Layouts;
 use ChaoticFishDesign\Component\LateralLine\Administrator\Service\Streams;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -22,7 +23,8 @@ class AquariumModel extends BaseDatabaseModel
     /**
      * One Aquarium as the current visitor may see it.
      *
-     * @return  object  row, spec (only the fish this visitor may read), dashboard (the service that answers data requests).
+     * @return  object  row, spec (only the fish this visitor may read, with their own changes applied), full (the visible spec before those changes),
+     *                  layout (their saved changes), dashboard (the service that answers data requests).
      *
      * @throws  \Exception  with code 404 (not found or not published) or 403 (not allowed).
      */
@@ -57,6 +59,10 @@ class AquariumModel extends BaseDatabaseModel
 
         $dash = new Dashboard(new Streams($db), $user, $user->authorise('core.edit', 'com_lateralline'));
 
-        return (object) ['row' => $row, 'spec' => $dash->visible($spec), 'dashboard' => $dash];
+        $full    = $dash->visible($spec);
+        $layouts = new Layouts($db);
+        $layout  = $dash->cleanLayout($full, $layouts->load((int) $row->id, (int) $user->id));
+
+        return (object) ['row' => $row, 'spec' => $dash->withLayout($full, $layout), 'full' => $full, 'layout' => $layout, 'dashboard' => $dash, 'layouts' => $layouts];
     }
 }

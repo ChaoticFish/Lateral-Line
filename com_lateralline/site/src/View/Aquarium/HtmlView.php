@@ -26,6 +26,8 @@ class HtmlView extends BaseHtmlView
 
     public $params;
 
+    public $layout;
+
     public function display($tpl = null)
     {
         $app = Factory::getApplication();
@@ -49,6 +51,7 @@ class HtmlView extends BaseHtmlView
 
         $this->row    = $item->row;
         $this->spec   = $item->spec;
+        $this->layout = $item->layout;
         $this->params = $app->getParams();
 
         $this->getDocument()->setTitle((string) ($this->spec['title'] ?? $this->row->title));
@@ -83,6 +86,25 @@ class HtmlView extends BaseHtmlView
         Text::script('COM_LATERALLINE_JS_OTHER');
         Text::script('COM_LATERALLINE_JS_SORT_BY');
         Text::script('COM_LATERALLINE_JS_MORE_VALUES');
+
+        Text::script('COM_LATERALLINE_JS_HATCHERY');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_ON');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_ADD');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_NONE');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_CLOSE');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_RESTORE');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_RESET');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_ADDED');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_REMOVED');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_RESET_DONE');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_SAVED');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_NOT_SAVED');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_GUEST');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_MEMBER');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_GROUP_OTHER');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_REMOVE_ONE');
+        Text::script('COM_LATERALLINE_JS_HATCHERY_ADD_ONE');
+        Text::script('COM_LATERALLINE_JS_TEXT_UPDATED');
 
         $wa = $this->getDocument()->getWebAssetManager();
         $wa->useStyle('com_lateralline.css')->useScript('com_lateralline.app');

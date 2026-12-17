@@ -829,7 +829,7 @@ final class Query
         $series = array_keys($tot);
         $limit  = max(1, min((int) ($q['seriesLimit'] ?? self::MAX_SERIES), self::MAX_SERIES));
 
-        if (count($series) > $limit + 1) {
+        if (count($series) > $limit) {
             $keep  = array_slice($series, 0, $limit);
             $fold  = array_slice($series, $limit);
 

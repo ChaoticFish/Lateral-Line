@@ -29,6 +29,14 @@ $examples = [
   "query": { "groupBy": "hire_date:year", "measures": [{"agg":"count","as":"n","label":"Hires"}] } }',
     'pie'   => '{ "id": "mix", "type": "pie", "title": "By location", "donut": true, "stream": "hr_people", "grid": {"x":0,"y":7,"w":4,"h":5},
   "query": { "groupBy": "location", "top": 5, "measures": [{"agg":"count","as":"n","label":"People"}] } }',
+    'text'  => '{ "id": "campaign", "type": "text", "title": "Campaign Summary", "stream": "campaign_summary", "grid": {"x":0,"y":0,"w":6,"h":5},
+  "query": { "select": ["heading", "body", {"field":"updated","format":"date"}], "pageSize": 5 } }
+(Columns named heading, body and updated. Replace the file in the Stream to change the text.)',
+    'hatch' => '"hatchery": [
+  { "id": "h-bar", "label": "Bar Chart", "group": "Charts", "description": "Active people by grade",
+    "type": "bar", "title": "Bar Chart", "stream": "hr_people", "grid": {"w":6,"h":5},
+    "query": { "groupBy": "grade", "measures": [{"agg":"count","as":"n","label":"People"}] } }
+]  (Fish people can add or remove from the Hatchery panel. No "hatchery" list means no panel.)',
     'table' => '{ "id": "rows", "type": "table", "title": "People", "access": 3, "stream": "hr_people", "grid": {"x":4,"y":7,"w":8,"h":6},
   "query": { "select": ["employee_id","department","title","hire_date"], "pageSize": 25, "sort": {"by":"hire_date","dir":"desc"} } }',
     'calc'  => '"measures": [ {"agg":"sum","field":"budget_amount","as":"budget","format":"currency"},

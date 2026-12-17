@@ -32,6 +32,21 @@ class AquariumTable extends Table
         parent::__construct('#__lateralline_aquariums', 'id', $db, $dispatcher);
     }
 
+    public function delete($pk = null)
+    {
+        $id = (int) ($pk ?? $this->id);
+
+        if (!parent::delete($pk)) {
+            return false;
+        }
+
+        if ($id > 0) {
+            (new \ChaoticFishDesign\Component\LateralLine\Administrator\Service\Layouts($this->getDbo()))->forgetAquarium($id);
+        }
+
+        return true;
+    }
+
     public function check()
     {
         $this->title = trim((string) $this->title);
