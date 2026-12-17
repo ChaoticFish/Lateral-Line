@@ -33,7 +33,7 @@ Aquariums are laid out by writing JSON (an editor with examples is on the Aquari
 
 ## Install
 
-1. System, Install, Extensions, upload `pkg_lateralline-0.1.0.zip`.
+1. System, Install, Extensions, upload `pkg_lateralline-0.4.0.zip`.
 2. On a first install Lateral Line adds sample Streams and three sample Aquariums and creates the data folder `lateralline-data/` at the site root.
 3. Components, Lateral Line, Streams, **Check folder**. Read every line it reports.
 4. Make a menu item of type Lateral Line, Aquarium, or open `index.php?option=com_lateralline&view=aquarium&id=1`.
